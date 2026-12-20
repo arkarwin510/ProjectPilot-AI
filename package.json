@@ -1,0 +1,45 @@
+{
+  "name": "projectpilot-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI-powered multi-tenant project management and team collaboration SaaS platform",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "build": "npm run build -w @projectpilot/shared-types && npm run build -w @projectpilot/api && npm run build -w @projectpilot/web",
+    "build:shared": "npm run build -w @projectpilot/shared-types",
+    "build:api": "npm run build -w @projectpilot/api",
+    "build:web": "npm run build -w @projectpilot/web",
+    "dev:api": "npm run dev -w @projectpilot/api",
+    "dev:web": "npm run start -w @projectpilot/web",
+    "lint": "eslint \"packages/*/src/**/*.ts\" \"apps/api/src/**/*.ts\" \"apps/api/test/**/*.ts\" \"apps/web/src/**/*.ts\"",
+    "lint:fix": "eslint --fix \"packages/*/src/**/*.ts\" \"apps/api/src/**/*.ts\" \"apps/api/test/**/*.ts\" \"apps/web/src/**/*.ts\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:generate": "npm run prisma:generate -w @projectpilot/api",
+    "db:migrate": "npm run prisma:migrate -w @projectpilot/api",
+    "db:migrate:deploy": "npm run prisma:deploy -w @projectpilot/api",
+    "db:seed": "npm run prisma:seed -w @projectpilot/api",
+    "test": "npm run test -w @projectpilot/api && npm run test -w @projectpilot/web -- --watch=false --browsers=ChromeHeadless",
+    "test:api": "npm run test -w @projectpilot/api",
+    "test:api:int": "npm run test:int -w @projectpilot/api",
+    "test:web": "npm run test -w @projectpilot/web -- --watch=false --browsers=ChromeHeadless",
+    "docker:up": "docker compose up -d postgres mailpit",
+    "docker:down": "docker compose down"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "eslint-config-prettier": "^10.1.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.5.0",
+    "typescript": "~5.8.3",
+    "typescript-eslint": "^8.30.0"
+  }
+}

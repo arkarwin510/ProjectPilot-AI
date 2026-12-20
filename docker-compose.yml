@@ -1,0 +1,71 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: projectpilot-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-projectpilot_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local_admin_pw}
+      POSTGRES_DB: ${POSTGRES_DB:-projectpilot}
+      APP_DB_USER: ${APP_DB_USER:-projectpilot_app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-change_me_local_app_pw}
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - projectpilot_pgdata:/var/lib/postgresql/data
+      - ./infra/docker/postgres-init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-projectpilot_admin} -d ${POSTGRES_DB:-projectpilot}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.24
+    container_name: projectpilot-mailpit
+    restart: unless-stopped
+    ports:
+      - '${SMTP_PORT:-1025}:1025'
+      - '8025:8025'
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    profiles: ['full']
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+    container_name: projectpilot-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://${APP_DB_USER:-projectpilot_app}:${APP_DB_PASSWORD:-change_me_local_app_pw}@postgres:5432/${POSTGRES_DB:-projectpilot}?schema=public
+      DIRECT_DATABASE_URL: postgresql://${POSTGRES_USER:-projectpilot_admin}:${POSTGRES_PASSWORD:-change_me_local_admin_pw}@postgres:5432/${POSTGRES_DB:-projectpilot}?schema=public
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+    ports:
+      - '${API_PORT:-3000}:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+
+  web:
+    profiles: ['full']
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+    container_name: projectpilot-web
+    restart: unless-stopped
+    ports:
+      - '4200:80'
+    depends_on:
+      - api
+
+volumes:
+  projectpilot_pgdata:
