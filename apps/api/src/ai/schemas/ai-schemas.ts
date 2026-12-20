@@ -71,7 +71,10 @@ export function validateProjectPlan(input: unknown): ValidationOutcome<Generated
   if (typeof obj.projectName !== 'string' || obj.projectName.trim().length < 2) {
     errors.push('projectName is required.');
   }
-  const rawKey = typeof obj.projectKey === 'string' ? obj.projectKey.toUpperCase().replace(/[^A-Z0-9]/g, '') : '';
+  const rawKey =
+    typeof obj.projectKey === 'string'
+      ? obj.projectKey.toUpperCase().replace(/[^A-Z0-9]/g, '')
+      : '';
   const projectKey = rawKey.length >= 2 && /^[A-Z]/.test(rawKey) ? rawKey.slice(0, 10) : 'PLAN';
 
   if (typeof obj.scopeSummary !== 'string' || obj.scopeSummary.trim().length < 10) {
@@ -97,7 +100,8 @@ export function validateProjectPlan(input: unknown): ValidationOutcome<Generated
           const tasks: GeneratedPlanTask[] = [];
           if (Array.isArray(st.tasks)) {
             st.tasks.forEach((tk: any, ti: number) => {
-              const tempId = typeof tk.tempId === 'string' && tk.tempId ? tk.tempId : `T_${ei}_${si}_${ti}`;
+              const tempId =
+                typeof tk.tempId === 'string' && tk.tempId ? tk.tempId : `T_${ei}_${si}_${ti}`;
               tempIds.add(tempId);
               const priority = VALID_PRIORITIES.has(String(tk.priority).toUpperCase())
                 ? (String(tk.priority).toUpperCase() as GeneratedPlanTask['priority'])
@@ -145,7 +149,9 @@ export function validateProjectPlan(input: unknown): ValidationOutcome<Generated
   }
 
   // Validate dependency acyclicity before saving draft!
-  const validEdges = edges.filter((e) => tempIds.has(e.sourceTaskId) && tempIds.has(e.targetTaskId));
+  const validEdges = edges.filter(
+    (e) => tempIds.has(e.sourceTaskId) && tempIds.has(e.targetTaskId),
+  );
   const built: Array<{ sourceTaskId: string; targetTaskId: string }> = [];
   for (const e of validEdges) {
     const cycle = findDependencyCycle(built, e);
@@ -226,7 +232,9 @@ export function filterGroundedRisks(
     const sev = String(item.severity ?? 'MEDIUM').toUpperCase();
     results.push({
       title: String(item.title ?? 'Identified Risk'),
-      severity: (['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'].includes(sev) ? sev : 'MEDIUM') as GroundedRiskItem['severity'],
+      severity: (['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'].includes(sev)
+        ? sev
+        : 'MEDIUM') as GroundedRiskItem['severity'],
       evidence: String(item.evidence ?? ''),
       evidenceRefs: refs,
       recommendation: String(item.recommendation ?? ''),

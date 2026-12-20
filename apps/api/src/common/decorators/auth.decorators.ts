@@ -1,10 +1,6 @@
 import { createParamDecorator, ExecutionContext, SetMetadata } from '@nestjs/common';
 import { Permission } from '@projectpilot/shared-types';
-import {
-  ActiveOrgContext,
-  AuthenticatedUser,
-  RequestWithContext,
-} from '../types/request-context';
+import { ActiveOrgContext, AuthenticatedUser, RequestWithContext } from '../types/request-context';
 
 export const IS_PUBLIC_KEY = 'isPublic';
 export const SKIP_ORG_SCOPE_KEY = 'skipOrgScope';

@@ -4,6 +4,21 @@ All notable changes to **ProjectPilot AI** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-21
+
+### Added
+- Wired live top-bar **Notification Bell** drawer (`unreadCount`, mark read, mark all read) in `AppShellComponent`.
+- Added `apps/api/scripts/run-with-env.js` to load root `.env` automatically for Prisma CLI, seed, and integration tests.
+
+### Fixed
+- Pointed `apps/api/nest-cli.json` to `tsconfig.build.json` and disabled incremental emit there to fix `Cannot find module 'dist/main'` on `npm run dev:api`.
+- Configured `apps/web` dev server and proxy to use IPv4 `127.0.0.1` so `localhost:4200` works reliably on Windows hosts restricting `::1`.
+- Replaced `--testMatch` with `--testRegex` in `apps/api/package.json` `test:int` and overrode `EMAIL_PROVIDER` with `InMemoryEmailProvider` in the integration test.
+- Added default table/sequence privileges for `projectpilot_app` in `.github/workflows/ci.yml`.
+- Removed unused `apps/web/src/app/features/planned/planned-feature.component.ts`.
+- Formatted codebase with Prettier to align with CI `format:check`.
+- Rewrote `README.md` and updated `PROJECT_STATUS.md` and `IMPLEMENTATION_CHECKLIST.md` to reflect the verified full-stack implementation.
+
 ## [0.1.0] - 2026-12-20
 
 ### Added

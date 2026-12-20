@@ -80,12 +80,9 @@ export class RagService {
     const { doc, bytes } = await this.attachments.getDocumentForDownload(org, user, documentId);
     await this.access.assertAccess(org, user.id, doc.projectId, [Permission.DOCUMENT_UPLOAD]);
 
-    const supportedText = [
-      'text/plain',
-      'text/markdown',
-      'text/csv',
-      'application/json',
-    ].includes(doc.mimeType);
+    const supportedText = ['text/plain', 'text/markdown', 'text/csv', 'application/json'].includes(
+      doc.mimeType,
+    );
     if (!supportedText) {
       await this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) =>
         tx.projectDocument.update({
@@ -162,7 +159,9 @@ export class RagService {
     return {
       documentId,
       chunkCount: chunks.length,
-      indexingMode: embeddingModel ? `hybrid (${embeddingProvider}/${embeddingModel})` : 'full-text-only (no live embedding key)',
+      indexingMode: embeddingModel
+        ? `hybrid (${embeddingProvider}/${embeddingModel})`
+        : 'full-text-only (no live embedding key)',
     };
   }
 
@@ -173,41 +172,46 @@ export class RagService {
     query: string,
     topK = 5,
   ) {
-    const access = await this.access.assertAccess(org, user.id, projectId, [Permission.DOCUMENT_READ]);
+    const access = await this.access.assertAccess(org, user.id, projectId, [
+      Permission.DOCUMENT_READ,
+    ]);
 
-    const docs = await this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) => {
-      const foundDocs = await tx.projectDocument.findMany({
-        where: {
-          organizationId: org.organizationId,
-          projectId,
-          status: DocumentStatus.INDEXED,
-          ...(access.isViewer ? { isInternal: false } : {}),
-        },
-        select: { id: true, title: true, originalFilename: true },
-      });
-      if (foundDocs.length === 0) return [];
-      const docMap = new Map(foundDocs.map((d) => [d.id, d]));
+    const docs = await this.prisma.runInContext(
+      { organizationId: org.organizationId },
+      async (tx) => {
+        const foundDocs = await tx.projectDocument.findMany({
+          where: {
+            organizationId: org.organizationId,
+            projectId,
+            status: DocumentStatus.INDEXED,
+            ...(access.isViewer ? { isInternal: false } : {}),
+          },
+          select: { id: true, title: true, originalFilename: true },
+        });
+        if (foundDocs.length === 0) return [];
+        const docMap = new Map(foundDocs.map((d) => [d.id, d]));
 
-      const chunks = await tx.documentEmbedding.findMany({
-        where: {
-          organizationId: org.organizationId,
-          projectId,
-          documentId: { in: foundDocs.map((d) => d.id) },
-        },
-        take: 400,
-      });
+        const chunks = await tx.documentEmbedding.findMany({
+          where: {
+            organizationId: org.organizationId,
+            projectId,
+            documentId: { in: foundDocs.map((d) => d.id) },
+          },
+          take: 400,
+        });
 
-      return chunks.map((c) => ({
-        chunkId: c.id,
-        documentId: c.documentId,
-        documentTitle: docMap.get(c.documentId)?.title ?? 'Document',
-        filename: docMap.get(c.documentId)?.originalFilename ?? '',
-        chunkIndex: c.chunkIndex,
-        sectionTitle: c.sectionTitle,
-        content: c.contentText,
-        embeddingJson: Array.isArray(c.embeddingJson) ? (c.embeddingJson as number[]) : null,
-      }));
-    });
+        return chunks.map((c) => ({
+          chunkId: c.id,
+          documentId: c.documentId,
+          documentTitle: docMap.get(c.documentId)?.title ?? 'Document',
+          filename: docMap.get(c.documentId)?.originalFilename ?? '',
+          chunkIndex: c.chunkIndex,
+          sectionTitle: c.sectionTitle,
+          content: c.contentText,
+          embeddingJson: Array.isArray(c.embeddingJson) ? (c.embeddingJson as number[]) : null,
+        }));
+      },
+    );
 
     if (docs.length === 0) return [];
 
@@ -234,7 +238,8 @@ export class RagService {
       const lower = d.content.toLowerCase();
       const keywordHits = terms.reduce((hits, t) => hits + (lower.includes(t) ? 1 : 0), 0);
       const kwScore = terms.length > 0 ? keywordHits / terms.length : 0;
-      const vecScore = queryVec && d.embeddingJson ? cosineSimilarity(queryVec, d.embeddingJson) : 0;
+      const vecScore =
+        queryVec && d.embeddingJson ? cosineSimilarity(queryVec, d.embeddingJson) : 0;
       const score = queryVec && d.embeddingJson ? vecScore * 0.65 + kwScore * 0.35 : kwScore;
       return { ...d, score };
     });

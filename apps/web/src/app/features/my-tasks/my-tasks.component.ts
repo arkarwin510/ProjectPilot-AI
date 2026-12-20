@@ -17,10 +17,22 @@ import { EmptyStateComponent } from '../../shared/components/empty-state.compone
         <p class="page-subtitle">All tasks assigned to you across authorized projects.</p>
       </div>
       <div style="display:flex;gap:8px;">
-        <button type="button" class="btn" [class.btn-primary]="!onlyOverdue()" [class.btn-secondary]="onlyOverdue()" (click)="setOverdue(false)">
+        <button
+          type="button"
+          class="btn"
+          [class.btn-primary]="!onlyOverdue()"
+          [class.btn-secondary]="onlyOverdue()"
+          (click)="setOverdue(false)"
+        >
           All Assigned
         </button>
-        <button type="button" class="btn" [class.btn-danger]="onlyOverdue()" [class.btn-secondary]="!onlyOverdue()" (click)="setOverdue(true)">
+        <button
+          type="button"
+          class="btn"
+          [class.btn-danger]="onlyOverdue()"
+          [class.btn-secondary]="!onlyOverdue()"
+          (click)="setOverdue(true)"
+        >
           Overdue Only
         </button>
       </div>
@@ -52,18 +64,35 @@ import { EmptyStateComponent } from '../../shared/components/empty-state.compone
             <tbody>
               @for (t of tasks(); track t.id) {
                 <tr>
-                  <td><span class="mono" style="font-size:12px;">{{ t.taskKey }}</span></td>
                   <td>
-                    <a [routerLink]="['/projects', t.projectId]" style="font-weight:500;">{{ t.title }}</a>
+                    <span class="mono" style="font-size:12px;">{{ t.taskKey }}</span>
+                  </td>
+                  <td>
+                    <a [routerLink]="['/projects', t.projectId]" style="font-weight:500;">{{
+                      t.title
+                    }}</a>
                   </td>
                   <td class="muted">{{ t.projectName }}</td>
                   <td>
-                    <pp-badge [tone]="t.priority === 'CRITICAL' ? 'danger' : t.priority === 'HIGH' ? 'warning' : 'neutral'">
+                    <pp-badge
+                      [tone]="
+                        t.priority === 'CRITICAL'
+                          ? 'danger'
+                          : t.priority === 'HIGH'
+                            ? 'warning'
+                            : 'neutral'
+                      "
+                    >
                       {{ t.priority }}
                     </pp-badge>
                   </td>
                   <td>
-                    <select class="select" style="width:auto;padding:4px 8px;font-size:12px;" [value]="t.status" (change)="changeStatus(t, $event)">
+                    <select
+                      class="select"
+                      style="width:auto;padding:4px 8px;font-size:12px;"
+                      [value]="t.status"
+                      (change)="changeStatus(t, $event)"
+                    >
                       @for (s of statuses; track s) {
                         <option [value]="s">{{ s.replace('_', ' ') }}</option>
                       }
@@ -79,7 +108,12 @@ import { EmptyStateComponent } from '../../shared/components/empty-state.compone
       </div>
     }
   `,
-  styles: `.muted { font-size: 12px; color: var(--text-muted); }`,
+  styles: `
+    .muted {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  `,
 })
 export class MyTasksComponent implements OnInit {
   private readonly ws = inject(WorkspaceService);
@@ -88,7 +122,15 @@ export class MyTasksComponent implements OnInit {
   readonly loading = signal(true);
   readonly onlyOverdue = signal(false);
   readonly tasks = signal<any[]>([]);
-  readonly statuses: TaskStatus[] = ['BACKLOG', 'TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE', 'BLOCKED', 'CANCELLED'];
+  readonly statuses: TaskStatus[] = [
+    'BACKLOG',
+    'TODO',
+    'IN_PROGRESS',
+    'IN_REVIEW',
+    'DONE',
+    'BLOCKED',
+    'CANCELLED',
+  ];
 
   ngOnInit(): void {
     this.load();

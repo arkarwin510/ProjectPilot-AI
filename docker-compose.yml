@@ -15,7 +15,11 @@ services:
       - projectpilot_pgdata:/var/lib/postgresql/data
       - ./infra/docker/postgres-init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-projectpilot_admin} -d ${POSTGRES_DB:-projectpilot}']
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U ${POSTGRES_USER:-projectpilot_admin} -d ${POSTGRES_DB:-projectpilot}',
+        ]
       interval: 5s
       timeout: 5s
       retries: 10

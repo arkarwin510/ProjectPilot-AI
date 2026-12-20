@@ -90,7 +90,9 @@ export class ReportsService {
         const pm = milestones.filter((m) => m.projectId === p.id);
         const res = computeProjectHealth({
           totalTasks: pt.length,
-          overdueTasks: pt.filter((t) => t.status !== TaskStatus.DONE && t.dueDate && t.dueDate < today).length,
+          overdueTasks: pt.filter(
+            (t) => t.status !== TaskStatus.DONE && t.dueDate && t.dueDate < today,
+          ).length,
           blockedTasks: pt.filter((t) => t.status === TaskStatus.BLOCKED).length,
           missedMilestones: pm.filter(
             (m) =>
@@ -144,107 +146,115 @@ export class ReportsService {
   }
 
   async getProjectReport(org: ActiveOrgContext, user: AuthenticatedUser, projectId: string) {
-    const access = await this.access.assertAccess(org, user.id, projectId, [Permission.REPORT_READ]);
+    const access = await this.access.assertAccess(org, user.id, projectId, [
+      Permission.REPORT_READ,
+    ]);
     const today = new Date();
     today.setUTCHours(0, 0, 0, 0);
 
-    const data = await this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) => {
-      const [project, tasks, milestones, sprints] = await Promise.all([
-        tx.project.findFirstOrThrow({
-          where: { id: projectId, organizationId: org.organizationId },
-          include: { manager: { select: { fullName: true, email: true } } },
-        }),
-        tx.task.findMany({
-          where: {
-            projectId,
-            deletedAt: null,
-            ...(access.isViewer ? { isInternal: false } : {}),
-          },
-          select: {
-            taskKey: true,
-            title: true,
-            status: true,
-            priority: true,
-            dueDate: true,
-            estimatedHours: true,
-            actualHours: true,
-            storyPoints: true,
-          },
-        }),
-        tx.milestone.findMany({ where: { projectId }, orderBy: { dueDate: 'asc' } }),
-        tx.sprint.findMany({ where: { projectId }, orderBy: { createdAt: 'asc' } }),
-      ]);
+    const data = await this.prisma.runInContext(
+      { organizationId: org.organizationId },
+      async (tx) => {
+        const [project, tasks, milestones, sprints] = await Promise.all([
+          tx.project.findFirstOrThrow({
+            where: { id: projectId, organizationId: org.organizationId },
+            include: { manager: { select: { fullName: true, email: true } } },
+          }),
+          tx.task.findMany({
+            where: {
+              projectId,
+              deletedAt: null,
+              ...(access.isViewer ? { isInternal: false } : {}),
+            },
+            select: {
+              taskKey: true,
+              title: true,
+              status: true,
+              priority: true,
+              dueDate: true,
+              estimatedHours: true,
+              actualHours: true,
+              storyPoints: true,
+            },
+          }),
+          tx.milestone.findMany({ where: { projectId }, orderBy: { dueDate: 'asc' } }),
+          tx.sprint.findMany({ where: { projectId }, orderBy: { createdAt: 'asc' } }),
+        ]);
 
-      const activeTasks = tasks.filter((t) => t.status !== TaskStatus.CANCELLED);
-      const completedTasks = activeTasks.filter((t) => t.status === TaskStatus.DONE);
-      const overdueTasks = activeTasks.filter(
-        (t) => t.status !== TaskStatus.DONE && t.dueDate && t.dueDate < today,
-      );
-      const blockedTasks = activeTasks.filter((t) => t.status === TaskStatus.BLOCKED);
-      const missedMilestones = milestones.filter(
-        (m) => m.status !== MilestoneStatus.COMPLETED && m.dueDate < today,
-      );
+        const activeTasks = tasks.filter((t) => t.status !== TaskStatus.CANCELLED);
+        const completedTasks = activeTasks.filter((t) => t.status === TaskStatus.DONE);
+        const overdueTasks = activeTasks.filter(
+          (t) => t.status !== TaskStatus.DONE && t.dueDate && t.dueDate < today,
+        );
+        const blockedTasks = activeTasks.filter((t) => t.status === TaskStatus.BLOCKED);
+        const missedMilestones = milestones.filter(
+          (m) => m.status !== MilestoneStatus.COMPLETED && m.dueDate < today,
+        );
 
-      const health = computeProjectHealth({
-        totalTasks: activeTasks.length,
-        overdueTasks: overdueTasks.length,
-        blockedTasks: blockedTasks.length,
-        missedMilestones: missedMilestones.length,
-      });
-
-      const byStatus: Record<string, number> = {};
-      const byPriority: Record<string, number> = {};
-      for (const t of activeTasks) {
-        byStatus[t.status] = (byStatus[t.status] ?? 0) + 1;
-        byPriority[t.priority] = (byPriority[t.priority] ?? 0) + 1;
-      }
-
-      return {
-        generatedAt: new Date().toISOString(),
-        project: {
-          id: project.id,
-          key: project.key,
-          name: project.name,
-          status: project.status,
-          priority: project.priority,
-          manager: project.manager.fullName,
-          startDate: project.startDate?.toISOString().slice(0, 10) ?? null,
-          endDate: project.endDate?.toISOString().slice(0, 10) ?? null,
-        },
-        health: health.health,
-        healthReasons: health.reasons,
-        kpis: {
+        const health = computeProjectHealth({
           totalTasks: activeTasks.length,
-          completedTasks: completedTasks.length,
-          completionRatePercent:
-            activeTasks.length > 0 ? Math.round((completedTasks.length / activeTasks.length) * 100) : 0,
           overdueTasks: overdueTasks.length,
           blockedTasks: blockedTasks.length,
-          estimatedHours: Number(
-            activeTasks.reduce((s, t) => s + Number(t.estimatedHours), 0).toFixed(1),
-          ),
-          actualHours: Number(
-            activeTasks.reduce((s, t) => s + Number(t.actualHours), 0).toFixed(1),
-          ),
-          milestonesTotal: milestones.length,
-          milestonesCompleted: milestones.filter((m) => m.status === MilestoneStatus.COMPLETED).length,
-        },
-        statusDistribution: byStatus,
-        priorityDistribution: byPriority,
-        overdueTaskList: overdueTasks.map((t) => ({
-          taskKey: t.taskKey,
-          title: t.title,
-          priority: t.priority,
-          dueDate: t.dueDate!.toISOString().slice(0, 10),
-        })),
-        sprintPerformance: sprints.map((s) => ({
-          name: s.name,
-          status: s.status,
-          committedPoints: s.committedPoints,
-          completedPoints: s.completedPoints,
-        })),
-      };
-    });
+          missedMilestones: missedMilestones.length,
+        });
+
+        const byStatus: Record<string, number> = {};
+        const byPriority: Record<string, number> = {};
+        for (const t of activeTasks) {
+          byStatus[t.status] = (byStatus[t.status] ?? 0) + 1;
+          byPriority[t.priority] = (byPriority[t.priority] ?? 0) + 1;
+        }
+
+        return {
+          generatedAt: new Date().toISOString(),
+          project: {
+            id: project.id,
+            key: project.key,
+            name: project.name,
+            status: project.status,
+            priority: project.priority,
+            manager: project.manager.fullName,
+            startDate: project.startDate?.toISOString().slice(0, 10) ?? null,
+            endDate: project.endDate?.toISOString().slice(0, 10) ?? null,
+          },
+          health: health.health,
+          healthReasons: health.reasons,
+          kpis: {
+            totalTasks: activeTasks.length,
+            completedTasks: completedTasks.length,
+            completionRatePercent:
+              activeTasks.length > 0
+                ? Math.round((completedTasks.length / activeTasks.length) * 100)
+                : 0,
+            overdueTasks: overdueTasks.length,
+            blockedTasks: blockedTasks.length,
+            estimatedHours: Number(
+              activeTasks.reduce((s, t) => s + Number(t.estimatedHours), 0).toFixed(1),
+            ),
+            actualHours: Number(
+              activeTasks.reduce((s, t) => s + Number(t.actualHours), 0).toFixed(1),
+            ),
+            milestonesTotal: milestones.length,
+            milestonesCompleted: milestones.filter((m) => m.status === MilestoneStatus.COMPLETED)
+              .length,
+          },
+          statusDistribution: byStatus,
+          priorityDistribution: byPriority,
+          overdueTaskList: overdueTasks.map((t) => ({
+            taskKey: t.taskKey,
+            title: t.title,
+            priority: t.priority,
+            dueDate: t.dueDate!.toISOString().slice(0, 10),
+          })),
+          sprintPerformance: sprints.map((s) => ({
+            name: s.name,
+            status: s.status,
+            committedPoints: s.committedPoints,
+            completedPoints: s.completedPoints,
+          })),
+        };
+      },
+    );
 
     // Only attach budget data if caller holds budget:read
     const budget = access.permissions.includes(Permission.BUDGET_READ)

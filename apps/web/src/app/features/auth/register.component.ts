@@ -95,9 +95,7 @@ const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
           </button>
         </form>
 
-        <p class="auth-footer">
-          Already have an account? <a routerLink="/login">Sign in</a>
-        </p>
+        <p class="auth-footer">Already have an account? <a routerLink="/login">Sign in</a></p>
       </div>
     </div>
   `,

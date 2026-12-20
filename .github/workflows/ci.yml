@@ -50,7 +50,7 @@ jobs:
           psql "$DIRECT_DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS pgcrypto;"
           psql "$DIRECT_DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS vector;"
           psql "$DIRECT_DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE projectpilot_app WITH LOGIN PASSWORD 'ci_app_password' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;"
-          psql "$DIRECT_DATABASE_URL" -v ON_ERROR_STOP=1 -c "GRANT CONNECT ON DATABASE projectpilot_test TO projectpilot_app; GRANT USAGE ON SCHEMA public TO projectpilot_app;"
+          psql "$DIRECT_DATABASE_URL" -v ON_ERROR_STOP=1 -c "GRANT CONNECT ON DATABASE projectpilot_test TO projectpilot_app; GRANT USAGE ON SCHEMA public TO projectpilot_app; ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO projectpilot_app; ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO projectpilot_app;"
 
       - name: Lint and format check
         run: |

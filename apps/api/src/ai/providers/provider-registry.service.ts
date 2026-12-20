@@ -22,7 +22,9 @@ export class ProviderRegistryService {
       ['gemini', new GeminiProvider(this.config.get<string>('GEMINI_API_KEY'))],
       ['openai', new OpenAIProvider(this.config.get<string>('OPENAI_API_KEY'))],
     ]);
-    const configured = (this.config.get<string>('DEFAULT_AI_PROVIDER', 'gemini') ?? 'gemini').toLowerCase();
+    const configured = (
+      this.config.get<string>('DEFAULT_AI_PROVIDER', 'gemini') ?? 'gemini'
+    ).toLowerCase();
     this.defaultProvider = configured === 'openai' ? 'openai' : 'gemini';
     this.enableFallback = this.config.get<string>('AI_ENABLE_FALLBACK', 'false') === 'true';
   }

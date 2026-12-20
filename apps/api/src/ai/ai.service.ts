@@ -222,7 +222,8 @@ export class AiService {
         throw new ConflictException(`Draft cannot be approved from status "${draft.status}".`);
       }
 
-      const plan = ((draft.editedPlanJson ?? draft.generatedPlanJson) as unknown) as GeneratedProjectPlan;
+      const plan = (draft.editedPlanJson ??
+        draft.generatedPlanJson) as unknown as GeneratedProjectPlan;
       const validated = validateProjectPlan(plan);
       if (!validated.valid || !validated.data) {
         throw new BadRequestException('Draft plan failed validation before commit.');
@@ -419,52 +420,82 @@ export class AiService {
   }
 
   // 2. Evidence-Grounded Risk Analysis
-  async analyzeProjectRisks(
-    org: ActiveOrgContext,
-    user: AuthenticatedUser,
-    projectId: string,
-  ) {
-    const access = await this.access.assertAccess(org, user.id, projectId, [Permission.AI_RISK_ANALYZE]);
+  async analyzeProjectRisks(org: ActiveOrgContext, user: AuthenticatedUser, projectId: string) {
+    const access = await this.access.assertAccess(org, user.id, projectId, [
+      Permission.AI_RISK_ANALYZE,
+    ]);
     const today = new Date();
     today.setUTCHours(0, 0, 0, 0);
 
-    const facts = await this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) => {
-      const [project, tasks, milestones, sprints] = await Promise.all([
-        tx.project.findFirstOrThrow({ where: { id: projectId, organizationId: org.organizationId } }),
-        tx.task.findMany({
-          where: { projectId, deletedAt: null, ...(access.isViewer ? { isInternal: false } : {}) },
-          select: { taskKey: true, title: true, status: true, priority: true, dueDate: true },
-        }),
-        tx.milestone.findMany({ where: { projectId }, select: { title: true, status: true, dueDate: true } }),
-        tx.sprint.findMany({ where: { projectId }, select: { name: true, status: true, committedPoints: true, completedPoints: true, endDate: true } }),
-      ]);
+    const facts = await this.prisma.runInContext(
+      { organizationId: org.organizationId },
+      async (tx) => {
+        const [project, tasks, milestones, sprints] = await Promise.all([
+          tx.project.findFirstOrThrow({
+            where: { id: projectId, organizationId: org.organizationId },
+          }),
+          tx.task.findMany({
+            where: {
+              projectId,
+              deletedAt: null,
+              ...(access.isViewer ? { isInternal: false } : {}),
+            },
+            select: { taskKey: true, title: true, status: true, priority: true, dueDate: true },
+          }),
+          tx.milestone.findMany({
+            where: { projectId },
+            select: { title: true, status: true, dueDate: true },
+          }),
+          tx.sprint.findMany({
+            where: { projectId },
+            select: {
+              name: true,
+              status: true,
+              committedPoints: true,
+              completedPoints: true,
+              endDate: true,
+            },
+          }),
+        ]);
 
-      const overdueTasks = tasks
-        .filter((t) => t.status !== TaskStatus.DONE && t.status !== TaskStatus.CANCELLED && t.dueDate && t.dueDate < today)
-        .map((t) => ({ key: t.taskKey, title: t.title, priority: t.priority, dueDate: t.dueDate!.toISOString().slice(0, 10) }));
-      const blockedTasks = tasks
-        .filter((t) => t.status === TaskStatus.BLOCKED)
-        .map((t) => ({ key: t.taskKey, title: t.title, priority: t.priority }));
-      const delayedMilestones = milestones
-        .filter((m) => m.status !== MilestoneStatus.COMPLETED && m.dueDate < today)
-        .map((m) => ({ title: m.title, dueDate: m.dueDate.toISOString().slice(0, 10) }));
+        const overdueTasks = tasks
+          .filter(
+            (t) =>
+              t.status !== TaskStatus.DONE &&
+              t.status !== TaskStatus.CANCELLED &&
+              t.dueDate &&
+              t.dueDate < today,
+          )
+          .map((t) => ({
+            key: t.taskKey,
+            title: t.title,
+            priority: t.priority,
+            dueDate: t.dueDate!.toISOString().slice(0, 10),
+          }));
+        const blockedTasks = tasks
+          .filter((t) => t.status === TaskStatus.BLOCKED)
+          .map((t) => ({ key: t.taskKey, title: t.title, priority: t.priority }));
+        const delayedMilestones = milestones
+          .filter((m) => m.status !== MilestoneStatus.COMPLETED && m.dueDate < today)
+          .map((m) => ({ title: m.title, dueDate: m.dueDate.toISOString().slice(0, 10) }));
 
-      return {
-        projectKey: project.key,
-        projectName: project.name,
-        totalTasks: tasks.length,
-        overdueTasks,
-        blockedTasks,
-        delayedMilestones,
-        sprints: sprints.map((s) => ({
-          name: s.name,
-          status: s.status,
-          committedPoints: s.committedPoints,
-          completedPoints: s.completedPoints,
-          endDate: s.endDate?.toISOString().slice(0, 10) ?? null,
-        })),
-      };
-    });
+        return {
+          projectKey: project.key,
+          projectName: project.name,
+          totalTasks: tasks.length,
+          overdueTasks,
+          blockedTasks,
+          delayedMilestones,
+          sprints: sprints.map((s) => ({
+            name: s.name,
+            status: s.status,
+            committedPoints: s.committedPoints,
+            completedPoints: s.completedPoints,
+            endDate: s.endDate?.toISOString().slice(0, 10) ?? null,
+          })),
+        };
+      },
+    );
 
     const allowedRefs = new Set<string>([
       ...facts.overdueTasks.map((t) => t.key),
@@ -643,7 +674,9 @@ export class AiService {
           (citations.length > 0
             ? `\n\nRelevant project document excerpts:\n${wrapUntrustedContent(
                 'rag_documents',
-                citations.map((c) => `[${c.citationId}: ${c.documentTitle}] ${c.excerpt}`).join('\n---\n'),
+                citations
+                  .map((c) => `[${c.citationId}: ${c.documentTitle}] ${c.excerpt}`)
+                  .join('\n---\n'),
               )}`
             : ''),
       },

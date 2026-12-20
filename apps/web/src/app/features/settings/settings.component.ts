@@ -31,25 +31,52 @@ type SettingsTab = 'profile' | 'security' | 'organization' | 'members' | 'audit'
     <div class="page-header">
       <div>
         <h1 class="page-title">Settings</h1>
-        <p class="page-subtitle">Manage your account, sessions, organization, members, and audit trail.</p>
+        <p class="page-subtitle">
+          Manage your account, sessions, organization, members, and audit trail.
+        </p>
       </div>
     </div>
 
     <div class="tabs" role="tablist">
-      <button type="button" class="tab" [class.active]="tab() === 'profile'" (click)="selectTab('profile')">
+      <button
+        type="button"
+        class="tab"
+        [class.active]="tab() === 'profile'"
+        (click)="selectTab('profile')"
+      >
         Profile
       </button>
-      <button type="button" class="tab" [class.active]="tab() === 'security'" (click)="selectTab('security')">
+      <button
+        type="button"
+        class="tab"
+        [class.active]="tab() === 'security'"
+        (click)="selectTab('security')"
+      >
         Security & Sessions
       </button>
-      <button type="button" class="tab" [class.active]="tab() === 'organization'" (click)="selectTab('organization')">
+      <button
+        type="button"
+        class="tab"
+        [class.active]="tab() === 'organization'"
+        (click)="selectTab('organization')"
+      >
         Organization
       </button>
-      <button type="button" class="tab" [class.active]="tab() === 'members'" (click)="selectTab('members')">
+      <button
+        type="button"
+        class="tab"
+        [class.active]="tab() === 'members'"
+        (click)="selectTab('members')"
+      >
         Members & Invites
       </button>
       @if (auth.hasPermission('org:audit:read')) {
-        <button type="button" class="tab" [class.active]="tab() === 'audit'" (click)="selectTab('audit')">
+        <button
+          type="button"
+          class="tab"
+          [class.active]="tab() === 'audit'"
+          (click)="selectTab('audit')"
+        >
           Audit Logs
         </button>
       }
@@ -109,7 +136,12 @@ type SettingsTab = 'profile' | 'security' | 'organization' | 'members' | 'audit'
             <form [formGroup]="passwordForm" (ngSubmit)="updatePassword()" novalidate>
               <div class="field">
                 <label for="pw-cur">Current password</label>
-                <input id="pw-cur" type="password" class="input" formControlName="currentPassword" />
+                <input
+                  id="pw-cur"
+                  type="password"
+                  class="input"
+                  formControlName="currentPassword"
+                />
               </div>
               <div class="field">
                 <label for="pw-new">New password</label>
@@ -143,11 +175,16 @@ type SettingsTab = 'profile' | 'security' | 'organization' | 'members' | 'audit'
                       }
                     </div>
                     <small class="muted">
-                      {{ s.ipAddress || 'Unknown IP' }} · Last active {{ s.lastUsedAt | date: 'short' }}
+                      {{ s.ipAddress || 'Unknown IP' }} · Last active
+                      {{ s.lastUsedAt | date: 'short' }}
                     </small>
                   </div>
                   @if (!s.isCurrent) {
-                    <button type="button" class="btn btn-secondary btn-sm" (click)="revokeSession(s.id)">
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-sm"
+                      (click)="revokeSession(s.id)"
+                    >
                       Revoke
                     </button>
                   }
@@ -181,12 +218,22 @@ type SettingsTab = 'profile' | 'security' | 'organization' | 'members' | 'audit'
             </div>
             <div class="field">
               <label for="org-desc">Description</label>
-              <textarea id="org-desc" rows="2" class="textarea" formControlName="description"></textarea>
+              <textarea
+                id="org-desc"
+                rows="2"
+                class="textarea"
+                formControlName="description"
+              ></textarea>
             </div>
             <div class="grid-3">
               <div class="field">
                 <label for="org-cur">Currency</label>
-                <input id="org-cur" type="text" class="input mono" formControlName="defaultCurrency" />
+                <input
+                  id="org-cur"
+                  type="text"
+                  class="input mono"
+                  formControlName="defaultCurrency"
+                />
               </div>
               <div class="field">
                 <label for="org-tz">Timezone</label>
@@ -194,7 +241,12 @@ type SettingsTab = 'profile' | 'security' | 'organization' | 'members' | 'audit'
               </div>
               <div class="field">
                 <label for="org-hrs">Weekly hours</label>
-                <input id="org-hrs" type="number" class="input tabular" formControlName="weeklyWorkHours" />
+                <input
+                  id="org-hrs"
+                  type="number"
+                  class="input tabular"
+                  formControlName="weeklyWorkHours"
+                />
               </div>
             </div>
             <div class="grid-2">
@@ -207,7 +259,12 @@ type SettingsTab = 'profile' | 'security' | 'organization' | 'members' | 'audit'
               </div>
               <div class="field">
                 <label for="org-limit">Monthly AI token cap</label>
-                <input id="org-limit" type="number" class="input tabular" formControlName="aiMonthlyTokenLimit" />
+                <input
+                  id="org-limit"
+                  type="number"
+                  class="input tabular"
+                  formControlName="aiMonthlyTokenLimit"
+                />
               </div>
             </div>
             @if (auth.hasPermission('org:settings:update')) {
@@ -225,7 +282,9 @@ type SettingsTab = 'profile' | 'security' | 'organization' | 'members' | 'audit'
             <div class="card-header">
               <div>
                 <h2 class="card-title">Invite Member</h2>
-                <p class="card-subtitle">Invitations expire after 7 days and use single-use hashed tokens.</p>
+                <p class="card-subtitle">
+                  Invitations expire after 7 days and use single-use hashed tokens.
+                </p>
               </div>
             </div>
             @if (inviteError()) {
@@ -271,7 +330,9 @@ type SettingsTab = 'profile' | 'security' | 'organization' | 'members' | 'audit'
               <tbody>
                 @for (m of members(); track m.id) {
                   <tr>
-                    <td><strong>{{ m.fullName }}</strong></td>
+                    <td>
+                      <strong>{{ m.fullName }}</strong>
+                    </td>
                     <td class="muted">{{ m.email }}</td>
                     <td>
                       @if (auth.hasPermission('org:members:role:update')) {
@@ -349,7 +410,11 @@ type SettingsTab = 'profile' | 'security' | 'organization' | 'members' | 'audit'
                         <td class="muted tabular">{{ inv.expiresAt | date: 'mediumDate' }}</td>
                         <td style="display:flex;gap:6px;">
                           @if (inv.status === 'PENDING' || inv.status === 'EXPIRED') {
-                            <button type="button" class="btn btn-secondary btn-sm" (click)="resendInvite(inv.id)">
+                            <button
+                              type="button"
+                              class="btn btn-secondary btn-sm"
+                              (click)="resendInvite(inv.id)"
+                            >
                               Resend
                             </button>
                           }
@@ -397,10 +462,14 @@ type SettingsTab = 'profile' | 'security' | 'organization' | 'members' | 'audit'
                 @for (log of auditLogs(); track log.id) {
                   <tr>
                     <td class="muted tabular">{{ log.createdAt | date: 'short' }}</td>
-                    <td><span class="mono">{{ log.action }}</span></td>
+                    <td>
+                      <span class="mono">{{ log.action }}</span>
+                    </td>
                     <td>{{ log.actor?.email || 'System' }}</td>
                     <td class="muted">{{ log.targetType }}</td>
-                    <td class="mono muted" style="font-size:11px;">{{ log.correlationId || '—' }}</td>
+                    <td class="mono muted" style="font-size:11px;">
+                      {{ log.correlationId || '—' }}
+                    </td>
                   </tr>
                 } @empty {
                   <tr>
@@ -523,7 +592,10 @@ export class SettingsComponent implements OnInit {
 
   readonly passwordForm = this.fb.nonNullable.group({
     currentPassword: ['', [Validators.required]],
-    newPassword: ['', [Validators.required, Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/)]],
+    newPassword: [
+      '',
+      [Validators.required, Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/)],
+    ],
   });
 
   readonly orgForm = this.fb.nonNullable.group({

@@ -82,7 +82,12 @@ import { ToastService } from '../../core/services/toast.service';
             ></textarea>
           </div>
 
-          <button type="submit" class="btn btn-primary" style="width:100%;" [disabled]="submitting()">
+          <button
+            type="submit"
+            class="btn btn-primary"
+            style="width:100%;"
+            [disabled]="submitting()"
+          >
             {{ submitting() ? 'Creating workspace...' : 'Create organization' }}
           </button>
         </form>

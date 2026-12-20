@@ -26,7 +26,13 @@ async function bootstrap(): Promise<void> {
   app.enableCors({
     origin: corsOrigins,
     credentials: true,
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Organization-Id', 'X-Client-Type', 'X-Correlation-Id'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'X-Organization-Id',
+      'X-Client-Type',
+      'X-Correlation-Id',
+    ],
   });
   app.useGlobalPipes(
     new ValidationPipe({

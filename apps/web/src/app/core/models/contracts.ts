@@ -1,9 +1,4 @@
-export type OrgRole =
-  | 'ORG_ADMIN'
-  | 'PROJECT_MANAGER'
-  | 'TEAM_LEAD'
-  | 'DEVELOPER'
-  | 'VIEWER_CLIENT';
+export type OrgRole = 'ORG_ADMIN' | 'PROJECT_MANAGER' | 'TEAM_LEAD' | 'DEVELOPER' | 'VIEWER_CLIENT';
 
 export const ORG_ROLES: readonly OrgRole[] = [
   'ORG_ADMIN',
@@ -91,7 +86,8 @@ export type ProjectStatus = 'PLANNING' | 'ACTIVE' | 'ON_HOLD' | 'COMPLETED' | 'A
 export type ProjectHealth = 'ON_TRACK' | 'AT_RISK' | 'CRITICAL';
 export type Priority = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 export type TaskType = 'TASK' | 'BUG' | 'FEATURE' | 'CHORE';
-export type TaskStatus = 'BACKLOG' | 'TODO' | 'IN_PROGRESS' | 'IN_REVIEW' | 'DONE' | 'BLOCKED' | 'CANCELLED';
+export type TaskStatus =
+  'BACKLOG' | 'TODO' | 'IN_PROGRESS' | 'IN_REVIEW' | 'DONE' | 'BLOCKED' | 'CANCELLED';
 export type SprintStatus = 'PLANNED' | 'ACTIVE' | 'COMPLETED';
 export type MilestoneStatus = 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'MISSED';
 

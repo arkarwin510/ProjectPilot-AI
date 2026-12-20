@@ -6,12 +6,7 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
-import {
-  AIToolStatus,
-  Permission,
-  Priority,
-  TaskStatus,
-} from '@projectpilot/shared-types';
+import { AIToolStatus, Permission, Priority, TaskStatus } from '@projectpilot/shared-types';
 import { AgileService } from '../../agile/agile.service';
 import { AuditLogsService } from '../../audit-logs/audit-logs.service';
 import { ActiveOrgContext, AuthenticatedUser } from '../../common/types/request-context';
@@ -35,7 +30,8 @@ export const AI_TOOL_CATALOG: readonly RegisteredToolMeta[] = [
     permission: Permission.PROJECT_READ,
     spec: {
       name: 'get_project_summary',
-      description: 'Fetch live overview, progress %, health, overdue/blocked counts, and milestones for the project.',
+      description:
+        'Fetch live overview, progress %, health, overdue/blocked counts, and milestones for the project.',
       parameters: {
         type: 'object',
         properties: { projectId: { type: 'string', description: 'UUID of the project' } },
@@ -112,7 +108,8 @@ export const AI_TOOL_CATALOG: readonly RegisteredToolMeta[] = [
     permission: Permission.TASK_CREATE,
     spec: {
       name: 'create_task',
-      description: 'PROPOSE creating a new task (requires explicit user confirmation before writing).',
+      description:
+        'PROPOSE creating a new task (requires explicit user confirmation before writing).',
       parameters: {
         type: 'object',
         properties: {
@@ -132,12 +129,16 @@ export const AI_TOOL_CATALOG: readonly RegisteredToolMeta[] = [
     permission: Permission.TASK_UPDATE,
     spec: {
       name: 'update_task',
-      description: 'PROPOSE updating task status, priority, or due date (requires explicit confirmation).',
+      description:
+        'PROPOSE updating task status, priority, or due date (requires explicit confirmation).',
       parameters: {
         type: 'object',
         properties: {
           taskId: { type: 'string' },
-          status: { type: 'string', enum: ['BACKLOG', 'TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE', 'BLOCKED', 'CANCELLED'] },
+          status: {
+            type: 'string',
+            enum: ['BACKLOG', 'TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE', 'BLOCKED', 'CANCELLED'],
+          },
           priority: { type: 'string', enum: ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'] },
           dueDate: { type: 'string' },
         },
@@ -150,7 +151,8 @@ export const AI_TOOL_CATALOG: readonly RegisteredToolMeta[] = [
     permission: Permission.TASK_ASSIGN,
     spec: {
       name: 'assign_task',
-      description: 'PROPOSE assigning one or more user IDs to a task (requires explicit confirmation).',
+      description:
+        'PROPOSE assigning one or more user IDs to a task (requires explicit confirmation).',
       parameters: {
         type: 'object',
         properties: {
@@ -339,13 +341,16 @@ export class AiToolsService {
     executionId: string,
     headerIdempotencyKey?: string,
   ) {
-    const execution = await this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) => {
-      const found = await tx.aIToolExecution.findFirst({
-        where: { id: executionId, organizationId: org.organizationId },
-      });
-      if (!found) throw new NotFoundException('AI action request not found.');
-      return found;
-    });
+    const execution = await this.prisma.runInContext(
+      { organizationId: org.organizationId },
+      async (tx) => {
+        const found = await tx.aIToolExecution.findFirst({
+          where: { id: executionId, organizationId: org.organizationId },
+        });
+        if (!found) throw new NotFoundException('AI action request not found.');
+        return found;
+      },
+    );
 
     if (execution.status === AIToolStatus.EXECUTED) {
       // Idempotent replay returns already-executed result without re-running mutation!
@@ -370,22 +375,25 @@ export class AiToolsService {
     }
 
     // Atomic claim prevents double-execution race conditions
-    const claimed = await this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) =>
-      tx.aIToolExecution.updateMany({
-        where: {
-          id: executionId,
-          organizationId: org.organizationId,
-          status: AIToolStatus.PENDING_APPROVAL,
-        },
-        data: {
-          status: AIToolStatus.APPROVED,
-          approvedById: user.id,
-        },
-      }),
+    const claimed = await this.prisma.runInContext(
+      { organizationId: org.organizationId },
+      async (tx) =>
+        tx.aIToolExecution.updateMany({
+          where: {
+            id: executionId,
+            organizationId: org.organizationId,
+            status: AIToolStatus.PENDING_APPROVAL,
+          },
+          data: {
+            status: AIToolStatus.APPROVED,
+            approvedById: user.id,
+          },
+        }),
     );
     if (claimed.count === 0) {
-      const reloaded = await this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) =>
-        tx.aIToolExecution.findUniqueOrThrow({ where: { id: executionId } }),
+      const reloaded = await this.prisma.runInContext(
+        { organizationId: org.organizationId },
+        async (tx) => tx.aIToolExecution.findUniqueOrThrow({ where: { id: executionId } }),
       );
       return reloaded;
     }
@@ -400,7 +408,8 @@ export class AiToolsService {
             description: typeof args.description === 'string' ? args.description : undefined,
             priority: (args.priority as Priority) ?? Priority.MEDIUM,
             dueDate: typeof args.dueDate === 'string' ? args.dueDate : undefined,
-            estimatedHours: typeof args.estimatedHours === 'number' ? args.estimatedHours : undefined,
+            estimatedHours:
+              typeof args.estimatedHours === 'number' ? args.estimatedHours : undefined,
           });
           break;
         case 'update_task':

@@ -38,8 +38,7 @@ export class ThemeService {
 
   private apply(): void {
     const pref = this.preference();
-    const isDark =
-      pref === 'DARK' || (pref === 'SYSTEM' && (this.mediaQuery?.matches ?? false));
+    const isDark = pref === 'DARK' || (pref === 'SYSTEM' && (this.mediaQuery?.matches ?? false));
     const theme: 'light' | 'dark' = isDark ? 'dark' : 'light';
     this.resolved.set(theme);
     document.documentElement.setAttribute('data-theme', theme);

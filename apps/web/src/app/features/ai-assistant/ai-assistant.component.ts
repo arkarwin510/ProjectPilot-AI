@@ -19,7 +19,8 @@ type AiTab = 'assistant' | 'planner' | 'logs';
       <div>
         <h1 class="page-title">AI Project Manager</h1>
         <p class="page-subtitle">
-          Provider-agnostic Gemini / OpenAI assistant with authorized tools, human approval gates, and RAG citations.
+          Provider-agnostic Gemini / OpenAI assistant with authorized tools, human approval gates,
+          and RAG citations.
         </p>
       </div>
       @if (status(); as st) {
@@ -34,22 +35,41 @@ type AiTab = 'assistant' | 'planner' | 'logs';
       }
     </div>
 
-    @if (status() && !status().providers.gemini.configured && !status().providers.openai.configured) {
+    @if (
+      status() && !status().providers.gemini.configured && !status().providers.openai.configured
+    ) {
       <div class="alert alert-warning">
         <strong>Live AI provider credentials are not configured.</strong>
-        No mock AI answers are returned. Add <code>GEMINI_API_KEY</code> or <code>OPENAI_API_KEY</code> in <code>.env</code> and restart the API to run live planning, risk analysis, and tool-calling conversations.
+        No mock AI answers are returned. Add <code>GEMINI_API_KEY</code> or
+        <code>OPENAI_API_KEY</code> in <code>.env</code> and restart the API to run live planning,
+        risk analysis, and tool-calling conversations.
       </div>
     }
 
     <div class="tabs">
-      <button type="button" class="tab" [class.active]="tab() === 'assistant'" (click)="selectTab('assistant')">
+      <button
+        type="button"
+        class="tab"
+        [class.active]="tab() === 'assistant'"
+        (click)="selectTab('assistant')"
+      >
         Assistant & Approvals
       </button>
-      <button type="button" class="tab" [class.active]="tab() === 'planner'" (click)="selectTab('planner')">
+      <button
+        type="button"
+        class="tab"
+        [class.active]="tab() === 'planner'"
+        (click)="selectTab('planner')"
+      >
         AI Project Planner
       </button>
       @if (auth.hasPermission('ai:logs:read')) {
-        <button type="button" class="tab" [class.active]="tab() === 'logs'" (click)="selectTab('logs')">
+        <button
+          type="button"
+          class="tab"
+          [class.active]="tab() === 'logs'"
+          (click)="selectTab('logs')"
+        >
           Tool & Usage Logs
         </button>
       }
@@ -61,11 +81,18 @@ type AiTab = 'assistant' | 'planner' | 'logs';
           <div class="card chat-sidebar">
             <div class="card-header">
               <strong style="font-size:13px;">Conversations</strong>
-              <button type="button" class="btn btn-primary btn-sm" (click)="newConversation()">New</button>
+              <button type="button" class="btn btn-primary btn-sm" (click)="newConversation()">
+                New
+              </button>
             </div>
             <div class="field" style="margin-bottom:10px;">
               <label for="ai-proj">Project context</label>
-              <select id="ai-proj" class="select" [value]="selectedProjectId()" (change)="selectedProjectId.set($any($event.target).value)">
+              <select
+                id="ai-proj"
+                class="select"
+                [value]="selectedProjectId()"
+                (change)="selectedProjectId.set($any($event.target).value)"
+              >
                 <option value="">Organization-wide</option>
                 @for (p of projects(); track p.id) {
                   <option [value]="p.id">{{ p.key }} — {{ p.name }}</option>
@@ -74,12 +101,19 @@ type AiTab = 'assistant' | 'planner' | 'logs';
             </div>
             <div class="conv-list">
               @for (c of conversations(); track c.id) {
-                <button type="button" class="conv-item" [class.active]="activeConv()?.id === c.id" (click)="openConversation(c.id)">
+                <button
+                  type="button"
+                  class="conv-item"
+                  [class.active]="activeConv()?.id === c.id"
+                  (click)="openConversation(c.id)"
+                >
                   <span>{{ c.title }}</span>
                   <small class="muted">{{ c.lastMessageAt | date: 'short' }}</small>
                 </button>
               } @empty {
-                <p class="muted" style="margin:0;">Start a new conversation to query live project data.</p>
+                <p class="muted" style="margin:0;">
+                  Start a new conversation to query live project data.
+                </p>
               }
             </div>
           </div>
@@ -88,31 +122,65 @@ type AiTab = 'assistant' | 'planner' | 'logs';
             @if (!activeConv()) {
               <div class="empty-chat">
                 <h3>Ask ProjectPilot AI</h3>
-                <p class="muted">Examples: "What is the current project status?", "Which tasks are overdue?", "Generate a weekly report", "Create a task to add load tests."</p>
-                <button type="button" class="btn btn-primary" (click)="newConversation()">Start conversation</button>
+                <p class="muted">
+                  Examples: "What is the current project status?", "Which tasks are overdue?",
+                  "Generate a weekly report", "Create a task to add load tests."
+                </p>
+                <button type="button" class="btn btn-primary" (click)="newConversation()">
+                  Start conversation
+                </button>
               </div>
             } @else {
               <div class="msg-list">
                 @for (m of activeConv().messages; track m.id) {
                   <div class="msg" [class.user]="m.role === 'USER'">
-                    <div class="msg-role">{{ m.role }} @if (m.model) { · {{ m.model }} }</div>
+                    <div class="msg-role">
+                      {{ m.role }}
+                      @if (m.model) {
+                        · {{ m.model }}
+                      }
+                    </div>
                     <div class="msg-body">{{ m.contentText }}</div>
                   </div>
                 }
                 @for (act of activeConv().toolExecutions; track act.id) {
                   @if (act.requiresApproval) {
                     <div class="approval-card">
-                      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                      <div
+                        style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"
+                      >
                         <strong class="mono">{{ act.toolName }}</strong>
-                        <pp-badge [tone]="act.status === 'EXECUTED' ? 'success' : act.status === 'PENDING_APPROVAL' ? 'warning' : 'neutral'">
+                        <pp-badge
+                          [tone]="
+                            act.status === 'EXECUTED'
+                              ? 'success'
+                              : act.status === 'PENDING_APPROVAL'
+                                ? 'warning'
+                                : 'neutral'
+                          "
+                        >
                           {{ act.status }}
                         </pp-badge>
                       </div>
                       <pre class="json-pre">{{ act.validatedInputJson | json }}</pre>
-                      @if (act.status === 'PENDING_APPROVAL' && auth.hasPermission('ai:action:approve')) {
+                      @if (
+                        act.status === 'PENDING_APPROVAL' && auth.hasPermission('ai:action:approve')
+                      ) {
                         <div style="display:flex;gap:8px;margin-top:8px;">
-                          <button type="button" class="btn btn-primary btn-sm" (click)="approveAction(act.id)">Approve & Execute</button>
-                          <button type="button" class="btn btn-secondary btn-sm" (click)="rejectAction(act.id)">Reject</button>
+                          <button
+                            type="button"
+                            class="btn btn-primary btn-sm"
+                            (click)="approveAction(act.id)"
+                          >
+                            Approve & Execute
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-secondary btn-sm"
+                            (click)="rejectAction(act.id)"
+                          >
+                            Reject
+                          </button>
                         </div>
                       }
                     </div>
@@ -124,7 +192,12 @@ type AiTab = 'assistant' | 'planner' | 'logs';
                 <div class="alert alert-error">{{ chatError() }}</div>
               }
               <form [formGroup]="chatForm" (ngSubmit)="sendMessage()" class="chat-input-row">
-                <input class="input" formControlName="content" placeholder="Ask about overdue tasks, sprint blockers, or propose a task..." style="flex:1;" />
+                <input
+                  class="input"
+                  formControlName="content"
+                  placeholder="Ask about overdue tasks, sprint blockers, or propose a task..."
+                  style="flex:1;"
+                />
                 <button type="submit" class="btn btn-primary" [disabled]="sending()">
                   {{ sending() ? 'Thinking...' : 'Send' }}
                 </button>
@@ -144,20 +217,42 @@ type AiTab = 'assistant' | 'planner' | 'logs';
             <form [formGroup]="planForm" (ngSubmit)="generatePlan()" novalidate>
               <div class="field">
                 <label for="pln-name">Project name</label>
-                <input id="pln-name" class="input" formControlName="projectName" placeholder="Customer Analytics Portal" />
+                <input
+                  id="pln-name"
+                  class="input"
+                  formControlName="projectName"
+                  placeholder="Customer Analytics Portal"
+                />
               </div>
               <div class="field">
                 <label for="pln-desc">Description</label>
-                <textarea id="pln-desc" rows="3" class="textarea" formControlName="description" placeholder="Describe core product features and users..."></textarea>
+                <textarea
+                  id="pln-desc"
+                  rows="3"
+                  class="textarea"
+                  formControlName="description"
+                  placeholder="Describe core product features and users..."
+                ></textarea>
               </div>
               <div class="field">
                 <label for="pln-obj">Objectives</label>
-                <textarea id="pln-obj" rows="2" class="textarea" formControlName="objectives" placeholder="Target outcomes and KPIs..."></textarea>
+                <textarea
+                  id="pln-obj"
+                  rows="2"
+                  class="textarea"
+                  formControlName="objectives"
+                  placeholder="Target outcomes and KPIs..."
+                ></textarea>
               </div>
               <div class="grid-3">
                 <div class="field">
                   <label for="pln-stack">Tech stack</label>
-                  <input id="pln-stack" class="input" formControlName="techStack" placeholder="Angular, NestJS, PG" />
+                  <input
+                    id="pln-stack"
+                    class="input"
+                    formControlName="techStack"
+                    placeholder="Angular, NestJS, PG"
+                  />
                 </div>
                 <div class="field">
                   <label for="pln-wks">Timeline (weeks)</label>
@@ -168,7 +263,11 @@ type AiTab = 'assistant' | 'planner' | 'logs';
                   <input id="pln-team" type="number" class="input" formControlName="teamSize" />
                 </div>
               </div>
-              <button type="submit" class="btn btn-primary" [disabled]="generatingPlan() || !auth.hasPermission('ai:plan:generate')">
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="generatingPlan() || !auth.hasPermission('ai:plan:generate')"
+              >
                 {{ generatingPlan() ? 'Generating draft...' : 'Generate Draft Plan' }}
               </button>
             </form>
@@ -180,25 +279,38 @@ type AiTab = 'assistant' | 'planner' | 'logs';
               <div class="draft-card">
                 <div style="display:flex;justify-content:space-between;align-items:center;">
                   <strong>{{ d.title }}</strong>
-                  <pp-badge [tone]="d.status === 'APPROVED' ? 'success' : 'warning'">{{ d.status }}</pp-badge>
+                  <pp-badge [tone]="d.status === 'APPROVED' ? 'success' : 'warning'">{{
+                    d.status
+                  }}</pp-badge>
                 </div>
-                <small class="muted">{{ d.provider }} / {{ d.model }} · {{ d.createdAt | date: 'short' }}</small>
+                <small class="muted"
+                  >{{ d.provider }} / {{ d.model }} · {{ d.createdAt | date: 'short' }}</small
+                >
                 @if (d.createdProject) {
                   <div style="margin-top:8px;">
-                    <a [routerLink]="['/projects', d.createdProject.id]" class="btn btn-secondary btn-sm">
+                    <a
+                      [routerLink]="['/projects', d.createdProject.id]"
+                      class="btn btn-secondary btn-sm"
+                    >
                       Open {{ d.createdProject.key }} →
                     </a>
                   </div>
                 } @else if (d.status === 'DRAFT' && auth.hasPermission('ai:plan:approve')) {
                   <div style="margin-top:8px;">
-                    <button type="button" class="btn btn-primary btn-sm" (click)="approvePlan(d.id)">
+                    <button
+                      type="button"
+                      class="btn btn-primary btn-sm"
+                      (click)="approvePlan(d.id)"
+                    >
                       Approve & Create Project
                     </button>
                   </div>
                 }
               </div>
             } @empty {
-              <p class="muted" style="margin:0;">No plan drafts yet. Generate a draft to review before saving.</p>
+              <p class="muted" style="margin:0;">
+                No plan drafts yet. Generate a draft to review before saving.
+              </p>
             }
           </div>
         </div>
@@ -223,14 +335,31 @@ type AiTab = 'assistant' | 'planner' | 'logs';
                 @for (l of toolLogs(); track l.id) {
                   <tr>
                     <td class="muted tabular">{{ l.createdAt | date: 'short' }}</td>
-                    <td><span class="mono">{{ l.toolName }}</span></td>
-                    <td><pp-badge [tone]="l.status === 'EXECUTED' ? 'success' : l.status === 'PENDING_APPROVAL' ? 'warning' : 'danger'">{{ l.status }}</pp-badge></td>
+                    <td>
+                      <span class="mono">{{ l.toolName }}</span>
+                    </td>
+                    <td>
+                      <pp-badge
+                        [tone]="
+                          l.status === 'EXECUTED'
+                            ? 'success'
+                            : l.status === 'PENDING_APPROVAL'
+                              ? 'warning'
+                              : 'danger'
+                        "
+                        >{{ l.status }}</pp-badge
+                      >
+                    </td>
                     <td class="muted">{{ l.requestedBy?.email || '—' }}</td>
                     <td class="muted">{{ l.approvedBy?.email || '—' }}</td>
                     <td class="mono muted" style="font-size:11px;">{{ l.idempotencyKey }}</td>
                   </tr>
                 } @empty {
-                  <tr><td colspan="6" class="muted" style="text-align:center;padding:20px;">No AI tool executions logged yet.</td></tr>
+                  <tr>
+                    <td colspan="6" class="muted" style="text-align:center;padding:20px;">
+                      No AI tool executions logged yet.
+                    </td>
+                  </tr>
                 }
               </tbody>
             </table>
@@ -240,26 +369,131 @@ type AiTab = 'assistant' | 'planner' | 'logs';
     }
   `,
   styles: `
-    .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 18px; }
-    .tab { padding: 9px 14px; background: transparent; border: none; border-bottom: 2px solid transparent; color: var(--text-muted); font-size: 13px; font-weight: 500; cursor: pointer; }
-    .tab.active { color: var(--accent-primary); border-bottom-color: var(--accent-primary); }
-    .chat-layout { display: grid; grid-template-columns: 280px 1fr; gap: 16px; min-height: 460px; }
-    @media (max-width: 860px) { .chat-layout { grid-template-columns: 1fr; } }
-    .conv-list { display: flex; flex-direction: column; gap: 6px; }
-    .conv-item { width: 100%; text-align: left; padding: 8px 10px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--bg-surface); cursor: pointer; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
-    .conv-item.active { border-color: var(--accent-primary); background: var(--accent-soft); }
-    .chat-main { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
-    .empty-chat { margin: auto; text-align: center; max-width: 420px; padding: 40px 12px; }
-    .msg-list { display: flex; flex-direction: column; gap: 10px; max-height: 420px; overflow-y: auto; }
-    .msg { padding: 10px 12px; border-radius: var(--radius-md); background: var(--bg-elevated); font-size: 13px; }
-    .msg.user { background: var(--accent-soft); align-self: flex-end; max-width: 82%; }
-    .msg-role { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 4px; }
-    .msg-body { white-space: pre-wrap; }
-    .approval-card { border: 1px solid var(--status-warning); background: var(--status-warning-bg); border-radius: var(--radius-md); padding: 12px; }
-    .json-pre { margin: 0; font-family: var(--font-mono); font-size: 11px; white-space: pre-wrap; background: var(--bg-surface); padding: 8px; border-radius: var(--radius-sm); }
-    .chat-input-row { display: flex; gap: 8px; }
-    .draft-card { padding: 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; }
-    .muted { font-size: 12px; color: var(--text-muted); }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 18px;
+    }
+    .tab {
+      padding: 9px 14px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .tab.active {
+      color: var(--accent-primary);
+      border-bottom-color: var(--accent-primary);
+    }
+    .chat-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+      min-height: 460px;
+    }
+    @media (max-width: 860px) {
+      .chat-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .conv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .conv-item {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 13px;
+    }
+    .conv-item.active {
+      border-color: var(--accent-primary);
+      background: var(--accent-soft);
+    }
+    .chat-main {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .empty-chat {
+      margin: auto;
+      text-align: center;
+      max-width: 420px;
+      padding: 40px 12px;
+    }
+    .msg-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+    .msg {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      font-size: 13px;
+    }
+    .msg.user {
+      background: var(--accent-soft);
+      align-self: flex-end;
+      max-width: 82%;
+    }
+    .msg-role {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .msg-body {
+      white-space: pre-wrap;
+    }
+    .approval-card {
+      border: 1px solid var(--status-warning);
+      background: var(--status-warning-bg);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+    .json-pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      white-space: pre-wrap;
+      background: var(--bg-surface);
+      padding: 8px;
+      border-radius: var(--radius-sm);
+    }
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+    }
+    .draft-card {
+      padding: 12px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .muted {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
   `,
 })
 export class AiAssistantComponent implements OnInit {

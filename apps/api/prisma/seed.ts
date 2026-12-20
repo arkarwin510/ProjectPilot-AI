@@ -37,21 +37,77 @@ async function main() {
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 12);
 
   const userSpecs = [
-    { email: 'superadmin@projectpilot.local', fullName: 'Alex Mercer', jobTitle: 'Platform Operator', isSuperAdmin: true, theme: ThemePreference.DARK },
-    { email: 'maya@acme.local', fullName: 'Maya Lin', jobTitle: 'VP of Engineering', isSuperAdmin: false, theme: ThemePreference.LIGHT },
-    { email: 'priya@acme.local', fullName: 'Priya Nair', jobTitle: 'Senior Project Manager', isSuperAdmin: false, theme: ThemePreference.DARK },
-    { email: 'devon@acme.local', fullName: 'Devon Brooks', jobTitle: 'Technical Lead', isSuperAdmin: false, theme: ThemePreference.SYSTEM },
-    { email: 'sam@acme.local', fullName: 'Sam Patel', jobTitle: 'Full-Stack Engineer', isSuperAdmin: false, theme: ThemePreference.DARK },
-    { email: 'elena@client.local', fullName: 'Elena Vance', jobTitle: 'Client Stakeholder', isSuperAdmin: false, theme: ThemePreference.LIGHT },
-    { email: 'jordan@betalabs.local', fullName: 'Jordan Kim', jobTitle: 'Founder & Admin', isSuperAdmin: false, theme: ThemePreference.DARK },
+    {
+      email: 'superadmin@projectpilot.local',
+      fullName: 'Alex Mercer',
+      jobTitle: 'Platform Operator',
+      isSuperAdmin: true,
+      theme: ThemePreference.DARK,
+    },
+    {
+      email: 'maya@acme.local',
+      fullName: 'Maya Lin',
+      jobTitle: 'VP of Engineering',
+      isSuperAdmin: false,
+      theme: ThemePreference.LIGHT,
+    },
+    {
+      email: 'priya@acme.local',
+      fullName: 'Priya Nair',
+      jobTitle: 'Senior Project Manager',
+      isSuperAdmin: false,
+      theme: ThemePreference.DARK,
+    },
+    {
+      email: 'devon@acme.local',
+      fullName: 'Devon Brooks',
+      jobTitle: 'Technical Lead',
+      isSuperAdmin: false,
+      theme: ThemePreference.SYSTEM,
+    },
+    {
+      email: 'sam@acme.local',
+      fullName: 'Sam Patel',
+      jobTitle: 'Full-Stack Engineer',
+      isSuperAdmin: false,
+      theme: ThemePreference.DARK,
+    },
+    {
+      email: 'elena@client.local',
+      fullName: 'Elena Vance',
+      jobTitle: 'Client Stakeholder',
+      isSuperAdmin: false,
+      theme: ThemePreference.LIGHT,
+    },
+    {
+      email: 'jordan@betalabs.local',
+      fullName: 'Jordan Kim',
+      jobTitle: 'Founder & Admin',
+      isSuperAdmin: false,
+      theme: ThemePreference.DARK,
+    },
   ];
 
   const users = new Map<string, string>();
   for (const spec of userSpecs) {
     const user = await prisma.user.upsert({
       where: { email: spec.email },
-      update: { fullName: spec.fullName, jobTitle: spec.jobTitle, isSuperAdmin: spec.isSuperAdmin, emailVerifiedAt: new Date() },
-      create: { email: spec.email, passwordHash, fullName: spec.fullName, jobTitle: spec.jobTitle, timezone: 'UTC', theme: spec.theme, isSuperAdmin: spec.isSuperAdmin, emailVerifiedAt: new Date() },
+      update: {
+        fullName: spec.fullName,
+        jobTitle: spec.jobTitle,
+        isSuperAdmin: spec.isSuperAdmin,
+        emailVerifiedAt: new Date(),
+      },
+      create: {
+        email: spec.email,
+        passwordHash,
+        fullName: spec.fullName,
+        jobTitle: spec.jobTitle,
+        timezone: 'UTC',
+        theme: spec.theme,
+        isSuperAdmin: spec.isSuperAdmin,
+        emailVerifiedAt: new Date(),
+      },
     });
     users.set(spec.email, user.id);
   }
@@ -86,13 +142,43 @@ async function main() {
     },
   });
 
-  const memberships: Array<{ orgId: string; email: string; role: OrgRole; capacity: number; rate?: number }> = [
-    { orgId: acmeOrg.id, email: 'maya@acme.local', role: OrgRole.ORG_ADMIN, capacity: 40, rate: 145 },
-    { orgId: acmeOrg.id, email: 'priya@acme.local', role: OrgRole.PROJECT_MANAGER, capacity: 40, rate: 120 },
-    { orgId: acmeOrg.id, email: 'devon@acme.local', role: OrgRole.TEAM_LEAD, capacity: 40, rate: 130 },
+  const memberships: Array<{
+    orgId: string;
+    email: string;
+    role: OrgRole;
+    capacity: number;
+    rate?: number;
+  }> = [
+    {
+      orgId: acmeOrg.id,
+      email: 'maya@acme.local',
+      role: OrgRole.ORG_ADMIN,
+      capacity: 40,
+      rate: 145,
+    },
+    {
+      orgId: acmeOrg.id,
+      email: 'priya@acme.local',
+      role: OrgRole.PROJECT_MANAGER,
+      capacity: 40,
+      rate: 120,
+    },
+    {
+      orgId: acmeOrg.id,
+      email: 'devon@acme.local',
+      role: OrgRole.TEAM_LEAD,
+      capacity: 40,
+      rate: 130,
+    },
     { orgId: acmeOrg.id, email: 'sam@acme.local', role: OrgRole.DEVELOPER, capacity: 40, rate: 95 },
     { orgId: acmeOrg.id, email: 'elena@client.local', role: OrgRole.VIEWER_CLIENT, capacity: 10 },
-    { orgId: betaOrg.id, email: 'jordan@betalabs.local', role: OrgRole.ORG_ADMIN, capacity: 38, rate: 150 },
+    {
+      orgId: betaOrg.id,
+      email: 'jordan@betalabs.local',
+      role: OrgRole.ORG_ADMIN,
+      capacity: 38,
+      rate: 150,
+    },
   ];
 
   for (const m of memberships) {
@@ -100,7 +186,14 @@ async function main() {
     await prisma.organizationMember.upsert({
       where: { organizationId_userId: { organizationId: m.orgId, userId } },
       update: { role: m.role, status: MemberStatus.ACTIVE },
-      create: { organizationId: m.orgId, userId, role: m.role, status: MemberStatus.ACTIVE, weeklyCapacityHours: m.capacity, hourlyCostRate: m.rate ?? null },
+      create: {
+        organizationId: m.orgId,
+        userId,
+        role: m.role,
+        status: MemberStatus.ACTIVE,
+        weeklyCapacityHours: m.capacity,
+        hourlyCostRate: m.rate ?? null,
+      },
     });
   }
 
@@ -113,10 +206,16 @@ async function main() {
 
   // Sample pending invite
   const existingInvite = await prisma.organizationInvitation.findFirst({
-    where: { organizationId: acmeOrg.id, email: 'new.engineer@acme.local', status: InvitationStatus.PENDING },
+    where: {
+      organizationId: acmeOrg.id,
+      email: 'new.engineer@acme.local',
+      status: InvitationStatus.PENDING,
+    },
   });
   if (!existingInvite) {
-    const tokenHash = createHash('sha256').update(randomBytes(32).toString('base64url')).digest('hex');
+    const tokenHash = createHash('sha256')
+      .update(randomBytes(32).toString('base64url'))
+      .digest('hex');
     await prisma.organizationInvitation.create({
       data: {
         organizationId: acmeOrg.id,
@@ -175,9 +274,11 @@ async function main() {
       organizationId: acmeOrg.id,
       key: 'PPA',
       name: 'ProjectPilot Cloud Launch',
-      description: 'End-to-end SaaS platform launch including Agile boards, reporting, and grounded AI assistant.',
+      description:
+        'End-to-end SaaS platform launch including Agile boards, reporting, and grounded AI assistant.',
       objectives: 'Ship multi-tenant v1.0 with <300ms read API latency and audited AI workflows.',
-      scopeSummary: 'Web workspace, NestJS modular monolith, PostgreSQL + pgvector, Gemini/OpenAI integration.',
+      scopeSummary:
+        'Web workspace, NestJS modular monolith, PostgreSQL + pgvector, Gemini/OpenAI integration.',
       status: ProjectStatus.ACTIVE,
       priority: Priority.CRITICAL,
       startDate: daysFromNow(-21),
@@ -237,7 +338,13 @@ async function main() {
     await prisma.projectMember.upsert({
       where: { projectId_userId: { projectId: ppa.id, userId: pm.userId } },
       update: {},
-      create: { organizationId: acmeOrg.id, projectId: ppa.id, userId: pm.userId, role: pm.role, allocationPercent: pm.alloc },
+      create: {
+        organizationId: acmeOrg.id,
+        projectId: ppa.id,
+        userId: pm.userId,
+        role: pm.role,
+        allocationPercent: pm.alloc,
+      },
     });
   }
   await prisma.projectTeam.upsert({
@@ -251,20 +358,72 @@ async function main() {
   if (existingTaskCount === 0) {
     // Milestones & Deliverables
     const m1 = await prisma.milestone.create({
-      data: { organizationId: acmeOrg.id, projectId: ppa.id, title: 'M1: Security & Tenant Architecture', description: 'Auth, RBAC, and PostgreSQL RLS verified.', ownerId: devonId, dueDate: daysFromNow(-7), completedAt: daysFromNow(-6), status: MilestoneStatus.COMPLETED, position: 1 },
+      data: {
+        organizationId: acmeOrg.id,
+        projectId: ppa.id,
+        title: 'M1: Security & Tenant Architecture',
+        description: 'Auth, RBAC, and PostgreSQL RLS verified.',
+        ownerId: devonId,
+        dueDate: daysFromNow(-7),
+        completedAt: daysFromNow(-6),
+        status: MilestoneStatus.COMPLETED,
+        position: 1,
+      },
     });
     const m2 = await prisma.milestone.create({
-      data: { organizationId: acmeOrg.id, projectId: ppa.id, title: 'M2: Agile & Reporting Beta', description: 'Kanban, sprints, Gantt timeline, and real-data reports.', ownerId: priyaId, dueDate: daysFromNow(10), status: MilestoneStatus.IN_PROGRESS, position: 2 },
+      data: {
+        organizationId: acmeOrg.id,
+        projectId: ppa.id,
+        title: 'M2: Agile & Reporting Beta',
+        description: 'Kanban, sprints, Gantt timeline, and real-data reports.',
+        ownerId: priyaId,
+        dueDate: daysFromNow(10),
+        status: MilestoneStatus.IN_PROGRESS,
+        position: 2,
+      },
     });
     const m3 = await prisma.milestone.create({
-      data: { organizationId: acmeOrg.id, projectId: ppa.id, title: 'M3: AI Copilot & RAG Launch', description: 'Plan generator, risk engine, tool approvals, and pgvector docs.', ownerId: devonId, dueDate: daysFromNow(32), status: MilestoneStatus.PLANNED, position: 3 },
+      data: {
+        organizationId: acmeOrg.id,
+        projectId: ppa.id,
+        title: 'M3: AI Copilot & RAG Launch',
+        description: 'Plan generator, risk engine, tool approvals, and pgvector docs.',
+        ownerId: devonId,
+        dueDate: daysFromNow(32),
+        status: MilestoneStatus.PLANNED,
+        position: 3,
+      },
     });
 
     await prisma.deliverable.createMany({
       data: [
-        { organizationId: acmeOrg.id, projectId: ppa.id, milestoneId: m1.id, title: 'Threat Model & RLS Policy Audit', status: DeliverableStatus.APPROVED, dueDate: daysFromNow(-7), isInternal: false },
-        { organizationId: acmeOrg.id, projectId: ppa.id, milestoneId: m2.id, title: 'Interactive Sprint & Timeline Demo', status: DeliverableStatus.IN_PROGRESS, dueDate: daysFromNow(10), isInternal: false },
-        { organizationId: acmeOrg.id, projectId: ppa.id, milestoneId: m3.id, title: 'AI Safety Evaluation Report', status: DeliverableStatus.DRAFT, dueDate: daysFromNow(30), isInternal: true },
+        {
+          organizationId: acmeOrg.id,
+          projectId: ppa.id,
+          milestoneId: m1.id,
+          title: 'Threat Model & RLS Policy Audit',
+          status: DeliverableStatus.APPROVED,
+          dueDate: daysFromNow(-7),
+          isInternal: false,
+        },
+        {
+          organizationId: acmeOrg.id,
+          projectId: ppa.id,
+          milestoneId: m2.id,
+          title: 'Interactive Sprint & Timeline Demo',
+          status: DeliverableStatus.IN_PROGRESS,
+          dueDate: daysFromNow(10),
+          isInternal: false,
+        },
+        {
+          organizationId: acmeOrg.id,
+          projectId: ppa.id,
+          milestoneId: m3.id,
+          title: 'AI Safety Evaluation Report',
+          status: DeliverableStatus.DRAFT,
+          dueDate: daysFromNow(30),
+          isInternal: true,
+        },
       ],
     });
 
@@ -282,29 +441,114 @@ async function main() {
     });
     await prisma.budgetLineItem.createMany({
       data: [
-        { organizationId: acmeOrg.id, budgetId: budget.id, category: 'Engineering', label: 'Core Backend & Frontend Build', estimatedAmount: 44000, actualNonLaborAmount: 0 },
-        { organizationId: acmeOrg.id, budgetId: budget.id, category: 'Infrastructure', label: 'Cloud Run & Cloud SQL Staging', estimatedAmount: 6000, actualNonLaborAmount: 1850 },
-        { organizationId: acmeOrg.id, budgetId: budget.id, category: 'AI API', label: 'Gemini & OpenAI Token Budget', estimatedAmount: 4500, actualNonLaborAmount: 620 },
-        { organizationId: acmeOrg.id, budgetId: budget.id, category: 'QA', label: 'Playwright & Security Testing', estimatedAmount: 5500, actualNonLaborAmount: 0 },
+        {
+          organizationId: acmeOrg.id,
+          budgetId: budget.id,
+          category: 'Engineering',
+          label: 'Core Backend & Frontend Build',
+          estimatedAmount: 44000,
+          actualNonLaborAmount: 0,
+        },
+        {
+          organizationId: acmeOrg.id,
+          budgetId: budget.id,
+          category: 'Infrastructure',
+          label: 'Cloud Run & Cloud SQL Staging',
+          estimatedAmount: 6000,
+          actualNonLaborAmount: 1850,
+        },
+        {
+          organizationId: acmeOrg.id,
+          budgetId: budget.id,
+          category: 'AI API',
+          label: 'Gemini & OpenAI Token Budget',
+          estimatedAmount: 4500,
+          actualNonLaborAmount: 620,
+        },
+        {
+          organizationId: acmeOrg.id,
+          budgetId: budget.id,
+          category: 'QA',
+          label: 'Playwright & Security Testing',
+          estimatedAmount: 5500,
+          actualNonLaborAmount: 0,
+        },
       ],
     });
 
     // Epics & Stories
     const epic1 = await prisma.epic.create({
-      data: { organizationId: acmeOrg.id, projectId: ppa.id, title: 'Core Delivery Workspace', description: 'Projects, Kanban tasks, dependencies, and sprints.', color: '#2563EB', status: 'IN_PROGRESS', ownerId: devonId, startDate: daysFromNow(-21), targetDate: daysFromNow(14), position: 1 },
+      data: {
+        organizationId: acmeOrg.id,
+        projectId: ppa.id,
+        title: 'Core Delivery Workspace',
+        description: 'Projects, Kanban tasks, dependencies, and sprints.',
+        color: '#2563EB',
+        status: 'IN_PROGRESS',
+        ownerId: devonId,
+        startDate: daysFromNow(-21),
+        targetDate: daysFromNow(14),
+        position: 1,
+      },
     });
     const epic2 = await prisma.epic.create({
-      data: { organizationId: acmeOrg.id, projectId: ppa.id, title: 'AI Project Manager', description: 'Planner, risk analyzer, human-approved tools, and RAG.', color: '#059669', status: 'OPEN', ownerId: priyaId, startDate: daysFromNow(5), targetDate: daysFromNow(40), position: 2 },
+      data: {
+        organizationId: acmeOrg.id,
+        projectId: ppa.id,
+        title: 'AI Project Manager',
+        description: 'Planner, risk analyzer, human-approved tools, and RAG.',
+        color: '#059669',
+        status: 'OPEN',
+        ownerId: priyaId,
+        startDate: daysFromNow(5),
+        targetDate: daysFromNow(40),
+        position: 2,
+      },
     });
 
     const s1 = await prisma.userStory.create({
-      data: { organizationId: acmeOrg.id, projectId: ppa.id, epicId: epic1.id, storyKey: 'PPA-S1', title: 'Track team tasks on Kanban board', narrative: 'As a developer, I want to drag tasks across statuses so progress stays accurate.', acceptanceCriteria: 'Status updates persist to Postgres and emit activity logs.', storyPoints: 8, priority: Priority.HIGH, status: 'IN_PROGRESS' },
+      data: {
+        organizationId: acmeOrg.id,
+        projectId: ppa.id,
+        epicId: epic1.id,
+        storyKey: 'PPA-S1',
+        title: 'Track team tasks on Kanban board',
+        narrative:
+          'As a developer, I want to drag tasks across statuses so progress stays accurate.',
+        acceptanceCriteria: 'Status updates persist to Postgres and emit activity logs.',
+        storyPoints: 8,
+        priority: Priority.HIGH,
+        status: 'IN_PROGRESS',
+      },
     });
     const s2 = await prisma.userStory.create({
-      data: { organizationId: acmeOrg.id, projectId: ppa.id, epicId: epic1.id, storyKey: 'PPA-S2', title: 'Run two-week Agile sprints', narrative: 'As a PM, I want sprint planning, burndown, and carryover so velocity is measurable.', acceptanceCriteria: 'Incomplete tasks require explicit carryover disposition.', storyPoints: 13, priority: Priority.HIGH, status: 'IN_PROGRESS' },
+      data: {
+        organizationId: acmeOrg.id,
+        projectId: ppa.id,
+        epicId: epic1.id,
+        storyKey: 'PPA-S2',
+        title: 'Run two-week Agile sprints',
+        narrative:
+          'As a PM, I want sprint planning, burndown, and carryover so velocity is measurable.',
+        acceptanceCriteria: 'Incomplete tasks require explicit carryover disposition.',
+        storyPoints: 13,
+        priority: Priority.HIGH,
+        status: 'IN_PROGRESS',
+      },
     });
     const s3 = await prisma.userStory.create({
-      data: { organizationId: acmeOrg.id, projectId: ppa.id, epicId: epic2.id, storyKey: 'PPA-S3', title: 'Generate reviewed AI project plans', narrative: 'As a PM, I want to review and approve AI-generated tasks before saving.', acceptanceCriteria: 'Zero writes occur without human approval and idempotency key.', storyPoints: 13, priority: Priority.CRITICAL, status: 'BACKLOG' },
+      data: {
+        organizationId: acmeOrg.id,
+        projectId: ppa.id,
+        epicId: epic2.id,
+        storyKey: 'PPA-S3',
+        title: 'Generate reviewed AI project plans',
+        narrative: 'As a PM, I want to review and approve AI-generated tasks before saving.',
+        acceptanceCriteria: 'Zero writes occur without human approval and idempotency key.',
+        storyPoints: 13,
+        priority: Priority.CRITICAL,
+        status: 'BACKLOG',
+      },
     });
 
     // Sprints
@@ -343,16 +587,166 @@ async function main() {
 
     // Tasks
     const taskDefs = [
-      { key: 'PPA-1', title: 'Implement JWT + rotating refresh sessions', type: TaskType.FEATURE, status: TaskStatus.DONE, priority: Priority.CRITICAL, pts: 5, est: 16, act: 15, start: -20, due: -14, ms: m1.id, st: s1.id, assign: [devonId], lbl: ['backend', 'security'] },
-      { key: 'PPA-2', title: 'Configure PostgreSQL RLS isolation policies', type: TaskType.TASK, status: TaskStatus.DONE, priority: Priority.CRITICAL, pts: 8, est: 20, act: 22, start: -19, due: -11, ms: m1.id, st: s1.id, assign: [devonId], lbl: ['backend', 'security'] },
-      { key: 'PPA-3', title: 'Build responsive Angular app shell & theme toggle', type: TaskType.FEATURE, status: TaskStatus.DONE, priority: Priority.HIGH, pts: 5, est: 14, act: 13, start: -18, due: -9, ms: m1.id, st: s1.id, assign: [samId], lbl: ['frontend', 'design'] },
-      { key: 'PPA-4', title: 'Implement Kanban drag-and-drop board persistence', type: TaskType.FEATURE, status: TaskStatus.DONE, priority: Priority.HIGH, pts: 8, est: 18, act: 17, start: -7, due: -1, ms: m2.id, st: s1.id, assign: [samId], lbl: ['frontend'] },
-      { key: 'PPA-5', title: 'Add DAG cycle detection to task dependencies', type: TaskType.TASK, status: TaskStatus.IN_REVIEW, priority: Priority.HIGH, pts: 5, est: 12, act: 10, start: -5, due: 2, ms: m2.id, st: s1.id, assign: [devonId], lbl: ['backend'] },
-      { key: 'PPA-6', title: 'Build Gantt timeline conflict preview endpoint', type: TaskType.FEATURE, status: TaskStatus.IN_PROGRESS, priority: Priority.MEDIUM, pts: 5, est: 16, act: 9, start: -3, due: 5, ms: m2.id, st: s2.id, assign: [devonId, samId], lbl: ['backend', 'frontend'] },
-      { key: 'PPA-7', title: 'Fix timezone shift on overdue KPI filter', type: TaskType.BUG, status: TaskStatus.BLOCKED, priority: Priority.CRITICAL, pts: 3, est: 6, act: 4, start: -6, due: -2, ms: m2.id, st: s2.id, assign: [samId], lbl: ['backend'] },
-      { key: 'PPA-8', title: 'Design executive weekly status report export', type: TaskType.TASK, status: TaskStatus.TODO, priority: Priority.MEDIUM, pts: 3, est: 8, act: 0, start: 1, due: 6, ms: m2.id, st: s2.id, assign: [priyaId], lbl: ['design'] },
-      { key: 'PPA-9', title: 'Implement Gemini & OpenAI REST provider adapters', type: TaskType.FEATURE, status: TaskStatus.BACKLOG, priority: Priority.HIGH, pts: 8, est: 24, act: 0, start: 8, due: 20, ms: m3.id, st: s3.id, assign: [devonId], lbl: ['ai', 'backend'] },
-      { key: 'PPA-10', title: 'Build AI Plan Draft review & approval transaction', type: TaskType.FEATURE, status: TaskStatus.BACKLOG, priority: Priority.HIGH, pts: 5, est: 18, act: 0, start: 18, due: 28, ms: m3.id, st: s3.id, assign: [samId], lbl: ['ai', 'frontend'] },
+      {
+        key: 'PPA-1',
+        title: 'Implement JWT + rotating refresh sessions',
+        type: TaskType.FEATURE,
+        status: TaskStatus.DONE,
+        priority: Priority.CRITICAL,
+        pts: 5,
+        est: 16,
+        act: 15,
+        start: -20,
+        due: -14,
+        ms: m1.id,
+        st: s1.id,
+        assign: [devonId],
+        lbl: ['backend', 'security'],
+      },
+      {
+        key: 'PPA-2',
+        title: 'Configure PostgreSQL RLS isolation policies',
+        type: TaskType.TASK,
+        status: TaskStatus.DONE,
+        priority: Priority.CRITICAL,
+        pts: 8,
+        est: 20,
+        act: 22,
+        start: -19,
+        due: -11,
+        ms: m1.id,
+        st: s1.id,
+        assign: [devonId],
+        lbl: ['backend', 'security'],
+      },
+      {
+        key: 'PPA-3',
+        title: 'Build responsive Angular app shell & theme toggle',
+        type: TaskType.FEATURE,
+        status: TaskStatus.DONE,
+        priority: Priority.HIGH,
+        pts: 5,
+        est: 14,
+        act: 13,
+        start: -18,
+        due: -9,
+        ms: m1.id,
+        st: s1.id,
+        assign: [samId],
+        lbl: ['frontend', 'design'],
+      },
+      {
+        key: 'PPA-4',
+        title: 'Implement Kanban drag-and-drop board persistence',
+        type: TaskType.FEATURE,
+        status: TaskStatus.DONE,
+        priority: Priority.HIGH,
+        pts: 8,
+        est: 18,
+        act: 17,
+        start: -7,
+        due: -1,
+        ms: m2.id,
+        st: s1.id,
+        assign: [samId],
+        lbl: ['frontend'],
+      },
+      {
+        key: 'PPA-5',
+        title: 'Add DAG cycle detection to task dependencies',
+        type: TaskType.TASK,
+        status: TaskStatus.IN_REVIEW,
+        priority: Priority.HIGH,
+        pts: 5,
+        est: 12,
+        act: 10,
+        start: -5,
+        due: 2,
+        ms: m2.id,
+        st: s1.id,
+        assign: [devonId],
+        lbl: ['backend'],
+      },
+      {
+        key: 'PPA-6',
+        title: 'Build Gantt timeline conflict preview endpoint',
+        type: TaskType.FEATURE,
+        status: TaskStatus.IN_PROGRESS,
+        priority: Priority.MEDIUM,
+        pts: 5,
+        est: 16,
+        act: 9,
+        start: -3,
+        due: 5,
+        ms: m2.id,
+        st: s2.id,
+        assign: [devonId, samId],
+        lbl: ['backend', 'frontend'],
+      },
+      {
+        key: 'PPA-7',
+        title: 'Fix timezone shift on overdue KPI filter',
+        type: TaskType.BUG,
+        status: TaskStatus.BLOCKED,
+        priority: Priority.CRITICAL,
+        pts: 3,
+        est: 6,
+        act: 4,
+        start: -6,
+        due: -2,
+        ms: m2.id,
+        st: s2.id,
+        assign: [samId],
+        lbl: ['backend'],
+      },
+      {
+        key: 'PPA-8',
+        title: 'Design executive weekly status report export',
+        type: TaskType.TASK,
+        status: TaskStatus.TODO,
+        priority: Priority.MEDIUM,
+        pts: 3,
+        est: 8,
+        act: 0,
+        start: 1,
+        due: 6,
+        ms: m2.id,
+        st: s2.id,
+        assign: [priyaId],
+        lbl: ['design'],
+      },
+      {
+        key: 'PPA-9',
+        title: 'Implement Gemini & OpenAI REST provider adapters',
+        type: TaskType.FEATURE,
+        status: TaskStatus.BACKLOG,
+        priority: Priority.HIGH,
+        pts: 8,
+        est: 24,
+        act: 0,
+        start: 8,
+        due: 20,
+        ms: m3.id,
+        st: s3.id,
+        assign: [devonId],
+        lbl: ['ai', 'backend'],
+      },
+      {
+        key: 'PPA-10',
+        title: 'Build AI Plan Draft review & approval transaction',
+        type: TaskType.FEATURE,
+        status: TaskStatus.BACKLOG,
+        priority: Priority.HIGH,
+        pts: 5,
+        est: 18,
+        act: 0,
+        start: 18,
+        due: 28,
+        ms: m3.id,
+        st: s3.id,
+        assign: [samId],
+        lbl: ['ai', 'frontend'],
+      },
     ];
 
     const createdTasks = new Map<string, string>();
@@ -432,16 +826,41 @@ async function main() {
     // Dependencies
     await prisma.taskDependency.createMany({
       data: [
-        { organizationId: acmeOrg.id, projectId: ppa.id, sourceTaskId: createdTasks.get('PPA-5')!, targetTaskId: createdTasks.get('PPA-6')!, type: DependencyType.BLOCKS },
-        { organizationId: acmeOrg.id, projectId: ppa.id, sourceTaskId: createdTasks.get('PPA-7')!, targetTaskId: createdTasks.get('PPA-8')!, type: DependencyType.BLOCKS },
-        { organizationId: acmeOrg.id, projectId: ppa.id, sourceTaskId: createdTasks.get('PPA-9')!, targetTaskId: createdTasks.get('PPA-10')!, type: DependencyType.BLOCKS },
+        {
+          organizationId: acmeOrg.id,
+          projectId: ppa.id,
+          sourceTaskId: createdTasks.get('PPA-5')!,
+          targetTaskId: createdTasks.get('PPA-6')!,
+          type: DependencyType.BLOCKS,
+        },
+        {
+          organizationId: acmeOrg.id,
+          projectId: ppa.id,
+          sourceTaskId: createdTasks.get('PPA-7')!,
+          targetTaskId: createdTasks.get('PPA-8')!,
+          type: DependencyType.BLOCKS,
+        },
+        {
+          organizationId: acmeOrg.id,
+          projectId: ppa.id,
+          sourceTaskId: createdTasks.get('PPA-9')!,
+          targetTaskId: createdTasks.get('PPA-10')!,
+          type: DependencyType.BLOCKS,
+        },
       ],
     });
 
     // Sprint Task mappings
     for (const k of ['PPA-1', 'PPA-2', 'PPA-3']) {
       await prisma.sprintTask.create({
-        data: { organizationId: acmeOrg.id, sprintId: sprint1.id, taskId: createdTasks.get(k)!, outcome: SprintTaskOutcome.COMPLETED, pointsSnapshot: k === 'PPA-2' ? 8 : 5, resolvedAt: daysFromNow(-8) },
+        data: {
+          organizationId: acmeOrg.id,
+          sprintId: sprint1.id,
+          taskId: createdTasks.get(k)!,
+          outcome: SprintTaskOutcome.COMPLETED,
+          pointsSnapshot: k === 'PPA-2' ? 8 : 5,
+          resolvedAt: daysFromNow(-8),
+        },
       });
     }
     for (const [k, outcome, pts] of [
@@ -452,14 +871,34 @@ async function main() {
       ['PPA-8', SprintTaskOutcome.COMMITTED, 3],
     ] as const) {
       await prisma.sprintTask.create({
-        data: { organizationId: acmeOrg.id, sprintId: sprint2.id, taskId: createdTasks.get(k)!, outcome, pointsSnapshot: pts },
+        data: {
+          organizationId: acmeOrg.id,
+          sprintId: sprint2.id,
+          taskId: createdTasks.get(k)!,
+          outcome,
+          pointsSnapshot: pts,
+        },
       });
     }
 
     // Burndown Snapshots for Sprint 2
-    for (const [offset, rem, comp] of [[-7, 24, 0], [-5, 22, 2], [-3, 18, 6], [-1, 16, 8], [0, 16, 8]] as const) {
+    for (const [offset, rem, comp] of [
+      [-7, 24, 0],
+      [-5, 22, 2],
+      [-3, 18, 6],
+      [-1, 16, 8],
+      [0, 16, 8],
+    ] as const) {
       await prisma.sprintSnapshot.create({
-        data: { organizationId: acmeOrg.id, sprintId: sprint2.id, snapshotDate: daysFromNow(offset), remainingPoints: rem, completedPoints: comp, scopeTotalPoints: 24, remainingHours: rem * 2.5 },
+        data: {
+          organizationId: acmeOrg.id,
+          sprintId: sprint2.id,
+          snapshotDate: daysFromNow(offset),
+          remainingPoints: rem,
+          completedPoints: comp,
+          scopeTotalPoints: 24,
+          remainingHours: rem * 2.5,
+        },
       });
     }
 
@@ -474,10 +913,23 @@ async function main() {
       },
     });
     const disc = await prisma.discussion.create({
-      data: { organizationId: acmeOrg.id, projectId: ppa.id, authorId: priyaId, title: 'AI Launch Readiness Checklist', bodyMd: 'Let us confirm evaluation datasets, rate limits, and confirmation UX before enabling live API keys.', isPinned: true },
+      data: {
+        organizationId: acmeOrg.id,
+        projectId: ppa.id,
+        authorId: priyaId,
+        title: 'AI Launch Readiness Checklist',
+        bodyMd:
+          'Let us confirm evaluation datasets, rate limits, and confirmation UX before enabling live API keys.',
+        isPinned: true,
+      },
     });
     await prisma.discussionPost.create({
-      data: { organizationId: acmeOrg.id, discussionId: disc.id, authorId: devonId, bodyMd: 'Human approval gates and idempotency keys are mandatory for every mutating tool.' },
+      data: {
+        organizationId: acmeOrg.id,
+        discussionId: disc.id,
+        authorId: devonId,
+        bodyMd: 'Human approval gates and idempotency keys are mandatory for every mutating tool.',
+      },
     });
 
     const note = await prisma.meetingNote.create({
@@ -492,24 +944,55 @@ async function main() {
       },
     });
     await prisma.decision.create({
-      data: { organizationId: acmeOrg.id, meetingNoteId: note.id, title: 'Require confirmation on all AI write tools', rationale: 'Prevents accidental board mutations or duplicate tasks.', decidedById: priyaId },
+      data: {
+        organizationId: acmeOrg.id,
+        meetingNoteId: note.id,
+        title: 'Require confirmation on all AI write tools',
+        rationale: 'Prevents accidental board mutations or duplicate tasks.',
+        decidedById: priyaId,
+      },
     });
     await prisma.actionItem.create({
-      data: { organizationId: acmeOrg.id, meetingNoteId: note.id, description: 'Publish staging Docker Compose verification notes', ownerId: samId, dueDate: daysFromNow(4), status: ActionItemStatus.OPEN },
+      data: {
+        organizationId: acmeOrg.id,
+        meetingNoteId: note.id,
+        description: 'Publish staging Docker Compose verification notes',
+        ownerId: samId,
+        dueDate: daysFromNow(4),
+        status: ActionItemStatus.OPEN,
+      },
     });
 
     await prisma.notification.create({
-      data: { organizationId: acmeOrg.id, userId: samId, type: 'MENTION', title: 'You were mentioned on PPA-7', body: 'Devon Brooks mentioned you on "Fix timezone shift on overdue KPI filter".', entityType: 'task', entityId: createdTasks.get('PPA-7')! },
+      data: {
+        organizationId: acmeOrg.id,
+        userId: samId,
+        type: 'MENTION',
+        title: 'You were mentioned on PPA-7',
+        body: 'Devon Brooks mentioned you on "Fix timezone shift on overdue KPI filter".',
+        entityType: 'task',
+        entityId: createdTasks.get('PPA-7')!,
+      },
     });
     await prisma.activityLog.create({
-      data: { organizationId: acmeOrg.id, projectId: ppa.id, actorId: priyaId, entityType: 'project', entityId: ppa.id, action: 'project.seeded', metadataJson: { note: 'Demo workspace initialized' } },
+      data: {
+        organizationId: acmeOrg.id,
+        projectId: ppa.id,
+        actorId: priyaId,
+        entityType: 'project',
+        entityId: ppa.id,
+        action: 'project.seeded',
+        metadataJson: { note: 'Demo workspace initialized' },
+      },
     });
   }
 
   console.log('Seed complete.');
   console.log('  Orgs: Acme Studio (acme-studio, PPA + MOB), Beta Labs (beta-labs, BETA)');
   console.log('  Demo password:', DEMO_PASSWORD);
-  console.log('  Users: superadmin@projectpilot.local, maya@acme.local, priya@acme.local, devon@acme.local, sam@acme.local, elena@client.local, jordan@betalabs.local');
+  console.log(
+    '  Users: superadmin@projectpilot.local, maya@acme.local, priya@acme.local, devon@acme.local, sam@acme.local, elena@client.local, jordan@betalabs.local',
+  );
 }
 
 main()

@@ -16,12 +16,7 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
-import {
-  DependencyType,
-  Priority,
-  TaskStatus,
-  TaskType,
-} from '@projectpilot/shared-types';
+import { DependencyType, Priority, TaskStatus, TaskType } from '@projectpilot/shared-types';
 import { PaginationQueryDto } from '../../common/dto/pagination.dto';
 
 export class CreateTaskDto {

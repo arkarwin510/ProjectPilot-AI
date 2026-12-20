@@ -33,7 +33,7 @@
 ## 5. Team Collaboration
 - [x] DB schema & migration: `teams`, `team_members`, `task_comments`, `discussions`, `discussion_posts`, `meeting_notes`, `decisions`, `action_items`, `notifications`
 - [x] Backend `teams/`, `notifications/`, comments (`@email` mentions), discussions, meeting notes/decisions/action items + promote-to-task
-- [x] Angular Teams & Collaboration tab screens
+- [x] Angular Teams & Collaboration tab screens + live top-bar Notification Bell drawer (unread badge, mark read / mark all read)
 
 ## 6. Agile & Sprint Management
 - [x] DB schema & migration: `epics`, `user_stories`, `sprints`, `sprint_tasks`, `sprint_snapshots`

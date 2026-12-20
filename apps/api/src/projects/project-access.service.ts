@@ -1,9 +1,5 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import {
-  OrgRole,
-  Permission,
-  resolveRolePermissions,
-} from '@projectpilot/shared-types';
+import { OrgRole, Permission, resolveRolePermissions } from '@projectpilot/shared-types';
 import { ActiveOrgContext } from '../common/types/request-context';
 import { PrismaService, PrismaTx } from '../database/prisma.service';
 

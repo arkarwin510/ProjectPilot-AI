@@ -1,10 +1,6 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Patch, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import {
-  CorrelationId,
-  CurrentUser,
-  SkipOrgScope,
-} from '../common/decorators/auth.decorators';
+import { CorrelationId, CurrentUser, SkipOrgScope } from '../common/decorators/auth.decorators';
 import { AuthenticatedUser, RequestWithContext } from '../common/types/request-context';
 import { ChangePasswordDto, UpdateProfileDto } from './dto/users.dto';
 import { UsersService } from './users.service';

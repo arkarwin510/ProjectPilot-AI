@@ -49,22 +49,47 @@ describe('Domain Business Rules (unit)', () => {
 
     it('returns AT_RISK for a single overdue or blocked task', () => {
       expect(
-        computeProjectHealth({ totalTasks: 10, overdueTasks: 1, blockedTasks: 0, missedMilestones: 0 }).health,
+        computeProjectHealth({
+          totalTasks: 10,
+          overdueTasks: 1,
+          blockedTasks: 0,
+          missedMilestones: 0,
+        }).health,
       ).toBe(ProjectHealth.AT_RISK);
       expect(
-        computeProjectHealth({ totalTasks: 10, overdueTasks: 0, blockedTasks: 1, missedMilestones: 0 }).health,
+        computeProjectHealth({
+          totalTasks: 10,
+          overdueTasks: 0,
+          blockedTasks: 1,
+          missedMilestones: 0,
+        }).health,
       ).toBe(ProjectHealth.AT_RISK);
     });
 
     it('returns CRITICAL for high overdue ratio, 3+ blockers, or 2+ missed milestones', () => {
       expect(
-        computeProjectHealth({ totalTasks: 10, overdueTasks: 3, blockedTasks: 0, missedMilestones: 0 }).health,
+        computeProjectHealth({
+          totalTasks: 10,
+          overdueTasks: 3,
+          blockedTasks: 0,
+          missedMilestones: 0,
+        }).health,
       ).toBe(ProjectHealth.CRITICAL);
       expect(
-        computeProjectHealth({ totalTasks: 10, overdueTasks: 0, blockedTasks: 3, missedMilestones: 0 }).health,
+        computeProjectHealth({
+          totalTasks: 10,
+          overdueTasks: 0,
+          blockedTasks: 3,
+          missedMilestones: 0,
+        }).health,
       ).toBe(ProjectHealth.CRITICAL);
       expect(
-        computeProjectHealth({ totalTasks: 10, overdueTasks: 0, blockedTasks: 0, missedMilestones: 2 }).health,
+        computeProjectHealth({
+          totalTasks: 10,
+          overdueTasks: 0,
+          blockedTasks: 0,
+          missedMilestones: 2,
+        }).health,
       ).toBe(ProjectHealth.CRITICAL);
     });
   });

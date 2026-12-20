@@ -1,8 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ROLE_LABELS } from '../core/models/contracts';
 import { AuthService } from '../core/services/auth.service';
 import { ThemeService } from '../core/services/theme.service';
+import { WorkspaceService } from '../core/services/workspace.service';
 import { BadgeComponent } from '../shared/components/badge.component';
 import { IconComponent, IconName } from '../shared/components/icon.component';
 
@@ -10,15 +12,27 @@ interface NavItem {
   label: string;
   route: string;
   icon: IconName;
-  planned?: string;
+}
+
+interface NotificationItem {
+  id: string;
+  type: string;
+  title: string;
+  body: string;
+  readAt: string | null;
+  createdAt: string;
 }
 
 @Component({
   selector: 'pp-app-shell',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, BadgeComponent],
+  imports: [DatePipe, RouterOutlet, RouterLink, RouterLinkActive, IconComponent, BadgeComponent],
   template: `
-    <div class="shell" [class.collapsed]="sidebarCollapsed()" [class.mobile-open]="mobileMenuOpen()">
+    <div
+      class="shell"
+      [class.collapsed]="sidebarCollapsed()"
+      [class.mobile-open]="mobileMenuOpen()"
+    >
       <div class="mobile-overlay" (click)="mobileMenuOpen.set(false)" aria-hidden="true"></div>
 
       <aside class="sidebar" aria-label="Primary navigation">
@@ -70,9 +84,6 @@ interface NavItem {
               <pp-icon [name]="item.icon" [size]="17" />
               @if (!sidebarCollapsed()) {
                 <span class="nav-label">{{ item.label }}</span>
-                @if (item.planned) {
-                  <span class="planned-dot">{{ item.planned }}</span>
-                }
               }
             </a>
           }
@@ -108,10 +119,55 @@ interface NavItem {
           </div>
 
           <div class="topbar-right">
+            <div class="user-menu-wrap">
+              <button
+                type="button"
+                class="icon-btn notif-trigger"
+                aria-label="Notifications"
+                [attr.aria-expanded]="notifOpen()"
+                (click)="toggleNotifications()"
+              >
+                <pp-icon name="bell" [size]="17" />
+                @if (unreadCount() > 0) {
+                  <span class="notif-badge">{{ unreadCount() > 9 ? '9+' : unreadCount() }}</span>
+                }
+              </button>
+
+              @if (notifOpen()) {
+                <div class="notif-dropdown" role="region" aria-label="Notifications">
+                  <div class="notif-head">
+                    <strong>Notifications</strong>
+                    @if (unreadCount() > 0) {
+                      <button type="button" class="link-btn" (click)="markAllRead()">
+                        Mark all read
+                      </button>
+                    }
+                  </div>
+                  <div class="dropdown-sep"></div>
+                  @for (n of notifications(); track n.id) {
+                    <button
+                      type="button"
+                      class="notif-item"
+                      [class.unread]="!n.readAt"
+                      (click)="markRead(n)"
+                    >
+                      <strong>{{ n.title }}</strong>
+                      <span>{{ n.body }}</span>
+                      <small>{{ n.createdAt | date: 'short' }}</small>
+                    </button>
+                  } @empty {
+                    <p class="notif-empty">You're all caught up.</p>
+                  }
+                </div>
+              }
+            </div>
+
             <button
               type="button"
               class="icon-btn"
-              [attr.aria-label]="theme.resolved() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+              [attr.aria-label]="
+                theme.resolved() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
+              "
               (click)="theme.toggle()"
             >
               <pp-icon [name]="theme.resolved() === 'dark' ? 'sun' : 'moon'" [size]="17" />
@@ -121,7 +177,7 @@ interface NavItem {
               <button
                 type="button"
                 class="user-trigger"
-                (click)="userMenuOpen.set(!userMenuOpen())"
+                (click)="notifOpen.set(false); userMenuOpen.set(!userMenuOpen())"
                 [attr.aria-expanded]="userMenuOpen()"
               >
                 <span class="avatar">{{ userInitials() }}</span>
@@ -136,16 +192,31 @@ interface NavItem {
                     <span>{{ auth.user()?.email }}</span>
                   </div>
                   <div class="dropdown-sep"></div>
-                  <a routerLink="/settings" class="dropdown-item" role="menuitem" (click)="userMenuOpen.set(false)">
+                  <a
+                    routerLink="/settings"
+                    class="dropdown-item"
+                    role="menuitem"
+                    (click)="userMenuOpen.set(false)"
+                  >
                     <pp-icon name="settings" [size]="15" />
                     Settings & Sessions
                   </a>
-                  <a routerLink="/onboarding" class="dropdown-item" role="menuitem" (click)="userMenuOpen.set(false)">
+                  <a
+                    routerLink="/onboarding"
+                    class="dropdown-item"
+                    role="menuitem"
+                    (click)="userMenuOpen.set(false)"
+                  >
                     <pp-icon name="building" [size]="15" />
                     Create Organization
                   </a>
                   <div class="dropdown-sep"></div>
-                  <button type="button" class="dropdown-item danger" role="menuitem" (click)="signOut()">
+                  <button
+                    type="button"
+                    class="dropdown-item danger"
+                    role="menuitem"
+                    (click)="signOut()"
+                  >
                     <pp-icon name="logout" [size]="15" />
                     Sign out
                   </button>
@@ -155,7 +226,7 @@ interface NavItem {
           </div>
         </header>
 
-        <main class="content" (click)="userMenuOpen.set(false)">
+        <main class="content" (click)="userMenuOpen.set(false); notifOpen.set(false)">
           <router-outlet />
         </main>
       </div>
@@ -279,7 +350,9 @@ interface NavItem {
       font-size: 13px;
       font-weight: 500;
       text-decoration: none;
-      transition: background 110ms ease, color 110ms ease;
+      transition:
+        background 110ms ease,
+        color 110ms ease;
     }
     .nav-item:hover {
       background: var(--bg-hover);
@@ -375,6 +448,90 @@ interface NavItem {
     }
     .user-menu-wrap {
       position: relative;
+    }
+    .notif-trigger {
+      position: relative;
+    }
+    .notif-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--status-danger);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .notif-dropdown {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      width: 320px;
+      max-height: 380px;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      padding: 6px;
+      z-index: 60;
+    }
+    .notif-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      font-size: 13px;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--accent-primary);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 0;
+    }
+    .notif-item {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 10px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .notif-item.unread {
+      background: var(--accent-soft);
+      color: var(--text-primary);
+    }
+    .notif-item:hover {
+      background: var(--bg-elevated);
+    }
+    .notif-item strong {
+      font-size: 12px;
+    }
+    .notif-item small {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .notif-empty {
+      margin: 0;
+      padding: 18px 10px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
     }
     .user-trigger {
       display: flex;
@@ -493,14 +650,48 @@ interface NavItem {
     }
   `,
 })
-export class AppShellComponent {
+export class AppShellComponent implements OnInit {
   readonly auth = inject(AuthService);
   readonly theme = inject(ThemeService);
+  private readonly ws = inject(WorkspaceService);
   private readonly router = inject(Router);
 
   readonly sidebarCollapsed = signal(false);
   readonly mobileMenuOpen = signal(false);
   readonly userMenuOpen = signal(false);
+  readonly notifOpen = signal(false);
+  readonly notifications = signal<NotificationItem[]>([]);
+  readonly unreadCount = signal(0);
+
+  ngOnInit(): void {
+    this.loadNotifications();
+  }
+
+  loadNotifications(): void {
+    this.ws.getNotifications().subscribe({
+      next: (res) => {
+        this.notifications.set(res.data as NotificationItem[]);
+        this.unreadCount.set(res.unreadCount);
+      },
+      error: () => undefined,
+    });
+  }
+
+  toggleNotifications(): void {
+    const next = !this.notifOpen();
+    this.userMenuOpen.set(false);
+    this.notifOpen.set(next);
+    if (next) this.loadNotifications();
+  }
+
+  markRead(item: NotificationItem): void {
+    if (item.readAt) return;
+    this.ws.markNotificationRead(item.id).subscribe(() => this.loadNotifications());
+  }
+
+  markAllRead(): void {
+    this.ws.markAllNotificationsRead().subscribe(() => this.loadNotifications());
+  }
 
   readonly navItems: NavItem[] = [
     { label: 'Overview', route: '/overview', icon: 'overview' },
@@ -533,6 +724,7 @@ export class AppShellComponent {
     const orgId = (event.target as HTMLSelectElement).value;
     if (!orgId) return;
     this.auth.setActiveOrg(orgId);
+    this.loadNotifications();
     // Refresh active route cleanly so org-scoped views reload real data
     const current = this.router.url;
     void this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {

@@ -7,8 +7,7 @@ export const routes: Routes = [
   {
     path: 'login',
     canActivate: [guestGuard],
-    loadComponent: () =>
-      import('./features/auth/login.component').then((m) => m.LoginComponent),
+    loadComponent: () => import('./features/auth/login.component').then((m) => m.LoginComponent),
   },
   {
     path: 'register',
@@ -45,8 +44,7 @@ export const routes: Routes = [
   {
     path: '',
     canActivate: [authGuard, orgRequiredGuard],
-    loadComponent: () =>
-      import('./layout/app-shell.component').then((m) => m.AppShellComponent),
+    loadComponent: () => import('./layout/app-shell.component').then((m) => m.AppShellComponent),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'overview' },
       {
@@ -62,7 +60,9 @@ export const routes: Routes = [
       {
         path: 'projects',
         loadComponent: () =>
-          import('./features/projects/projects-list.component').then((m) => m.ProjectsListComponent),
+          import('./features/projects/projects-list.component').then(
+            (m) => m.ProjectsListComponent,
+          ),
       },
       {
         path: 'projects/:projectId',

@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Type } from 'class-transformer';
 import {
   IsBoolean,
@@ -108,11 +104,7 @@ export class BudgetsService {
     private readonly access: ProjectAccessService,
   ) {}
 
-  async getProjectBudgetSummary(
-    org: ActiveOrgContext,
-    user: AuthenticatedUser,
-    projectId: string,
-  ) {
+  async getProjectBudgetSummary(org: ActiveOrgContext, user: AuthenticatedUser, projectId: string) {
     await this.access.assertAccess(org, user.id, projectId, [Permission.BUDGET_READ]);
 
     return this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) => {
@@ -280,7 +272,13 @@ export class BudgetsService {
         where: { id: taskId, organizationId: org.organizationId, deletedAt: null },
       });
       if (!task) throw new NotFoundException('Task not found.');
-      await this.access.assertAccess(org, user.id, task.projectId, [Permission.TIME_ENTRY_CREATE], tx);
+      await this.access.assertAccess(
+        org,
+        user.id,
+        task.projectId,
+        [Permission.TIME_ENTRY_CREATE],
+        tx,
+      );
 
       // Freeze member's current hourly cost rate so historical costs stay accurate
       const membership = await tx.organizationMember.findFirst({
@@ -328,7 +326,13 @@ export class BudgetsService {
         where: { id: taskId, organizationId: org.organizationId, deletedAt: null },
       });
       if (!task) throw new NotFoundException('Task not found.');
-      const access = await this.access.assertAccess(org, user.id, task.projectId, [Permission.TASK_READ], tx);
+      const access = await this.access.assertAccess(
+        org,
+        user.id,
+        task.projectId,
+        [Permission.TASK_READ],
+        tx,
+      );
       const canSeeAll = access.permissions.includes(Permission.TIME_ENTRY_READ_ALL);
 
       const entries = await tx.timeEntry.findMany({

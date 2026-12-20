@@ -13,11 +13,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Permission } from '@projectpilot/shared-types';
-import {
-  CurrentOrg,
-  CurrentUser,
-  RequirePermissions,
-} from '../common/decorators/auth.decorators';
+import { CurrentOrg, CurrentUser, RequirePermissions } from '../common/decorators/auth.decorators';
 import { ActiveOrgContext, AuthenticatedUser } from '../common/types/request-context';
 import {
   AddProjectMemberDto,

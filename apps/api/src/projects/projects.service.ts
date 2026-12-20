@@ -58,7 +58,10 @@ export function computeProjectHealth(metrics: {
   if (metrics.missedMilestones >= 1 || metrics.overdueTasks >= 1 || metrics.blockedTasks >= 1) {
     return { health: ProjectHealth.AT_RISK, reasons };
   }
-  return { health: ProjectHealth.ON_TRACK, reasons: ['No overdue tasks, blockers, or missed milestones'] };
+  return {
+    health: ProjectHealth.ON_TRACK,
+    reasons: ['No overdue tasks, blockers, or missed milestones'],
+  };
 }
 
 @Injectable()
@@ -178,11 +181,17 @@ export class ProjectsService {
         where: { organizationId: org.organizationId, key: dto.key.toUpperCase() },
       });
       if (dup) {
-        throw new ConflictException(`Project key "${dto.key}" already exists in this organization.`);
+        throw new ConflictException(
+          `Project key "${dto.key}" already exists in this organization.`,
+        );
       }
 
       const managerMember = await tx.organizationMember.findFirst({
-        where: { organizationId: org.organizationId, userId: managerId, status: MemberStatus.ACTIVE },
+        where: {
+          organizationId: org.organizationId,
+          userId: managerId,
+          status: MemberStatus.ACTIVE,
+        },
       });
       if (!managerMember) {
         throw new BadRequestException('Project manager must be an active organization member.');
@@ -396,12 +405,16 @@ export class ProjectsService {
           ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
           ...(dto.description !== undefined ? { description: dto.description.trim() || null } : {}),
           ...(dto.objectives !== undefined ? { objectives: dto.objectives.trim() || null } : {}),
-          ...(dto.scopeSummary !== undefined ? { scopeSummary: dto.scopeSummary.trim() || null } : {}),
+          ...(dto.scopeSummary !== undefined
+            ? { scopeSummary: dto.scopeSummary.trim() || null }
+            : {}),
           ...(dto.priority !== undefined ? { priority: dto.priority } : {}),
           ...(dto.startDate !== undefined
             ? { startDate: dto.startDate ? new Date(dto.startDate) : null }
             : {}),
-          ...(dto.endDate !== undefined ? { endDate: dto.endDate ? new Date(dto.endDate) : null } : {}),
+          ...(dto.endDate !== undefined
+            ? { endDate: dto.endDate ? new Date(dto.endDate) : null }
+            : {}),
           ...(dto.managerId !== undefined ? { managerId: dto.managerId } : {}),
           ...(dto.estimatedEffortHours !== undefined
             ? { estimatedEffortHours: dto.estimatedEffortHours }
@@ -491,7 +504,11 @@ export class ProjectsService {
     await this.access.assertAccess(org, user.id, projectId, [Permission.PROJECT_MEMBERS_MANAGE]);
     return this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) => {
       const active = await tx.organizationMember.findFirst({
-        where: { organizationId: org.organizationId, userId: dto.userId, status: MemberStatus.ACTIVE },
+        where: {
+          organizationId: org.organizationId,
+          userId: dto.userId,
+          status: MemberStatus.ACTIVE,
+        },
       });
       if (!active) throw new BadRequestException('User must be an active organization member.');
 
@@ -523,10 +540,17 @@ export class ProjectsService {
     });
   }
 
-  async assignTeam(org: ActiveOrgContext, user: AuthenticatedUser, projectId: string, teamId: string) {
+  async assignTeam(
+    org: ActiveOrgContext,
+    user: AuthenticatedUser,
+    projectId: string,
+    teamId: string,
+  ) {
     await this.access.assertAccess(org, user.id, projectId, [Permission.PROJECT_MEMBERS_MANAGE]);
     return this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) => {
-      const team = await tx.team.findFirst({ where: { id: teamId, organizationId: org.organizationId } });
+      const team = await tx.team.findFirst({
+        where: { id: teamId, organizationId: org.organizationId },
+      });
       if (!team) throw new NotFoundException('Team not found.');
       return tx.projectTeam.upsert({
         where: { projectId_teamId: { projectId, teamId } },
@@ -604,7 +628,13 @@ export class ProjectsService {
         where: { id: milestoneId, organizationId: org.organizationId },
       });
       if (!existing) throw new NotFoundException('Milestone not found.');
-      await this.access.assertAccess(org, user.id, existing.projectId, [Permission.MILESTONE_MANAGE], tx);
+      await this.access.assertAccess(
+        org,
+        user.id,
+        existing.projectId,
+        [Permission.MILESTONE_MANAGE],
+        tx,
+      );
 
       return tx.milestone.update({
         where: { id: milestoneId },
@@ -630,7 +660,13 @@ export class ProjectsService {
         where: { id: milestoneId, organizationId: org.organizationId },
       });
       if (!existing) throw new NotFoundException('Milestone not found.');
-      await this.access.assertAccess(org, user.id, existing.projectId, [Permission.MILESTONE_MANAGE], tx);
+      await this.access.assertAccess(
+        org,
+        user.id,
+        existing.projectId,
+        [Permission.MILESTONE_MANAGE],
+        tx,
+      );
       await tx.milestone.delete({ where: { id: milestoneId } });
     });
   }
@@ -669,7 +705,13 @@ export class ProjectsService {
         where: { id: deliverableId, organizationId: org.organizationId },
       });
       if (!existing) throw new NotFoundException('Deliverable not found.');
-      await this.access.assertAccess(org, user.id, existing.projectId, [Permission.DELIVERABLE_MANAGE], tx);
+      await this.access.assertAccess(
+        org,
+        user.id,
+        existing.projectId,
+        [Permission.DELIVERABLE_MANAGE],
+        tx,
+      );
 
       return tx.deliverable.update({
         where: { id: deliverableId },
@@ -680,7 +722,9 @@ export class ProjectsService {
             ? { acceptanceCriteria: dto.acceptanceCriteria.trim() || null }
             : {}),
           ...(dto.status !== undefined ? { status: dto.status } : {}),
-          ...(dto.dueDate !== undefined ? { dueDate: dto.dueDate ? new Date(dto.dueDate) : null } : {}),
+          ...(dto.dueDate !== undefined
+            ? { dueDate: dto.dueDate ? new Date(dto.dueDate) : null }
+            : {}),
           ...(dto.isInternal !== undefined ? { isInternal: dto.isInternal } : {}),
         },
       });

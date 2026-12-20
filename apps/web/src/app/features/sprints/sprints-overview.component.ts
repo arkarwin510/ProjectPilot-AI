@@ -17,7 +17,11 @@ import { EmptyStateComponent } from '../../shared/components/empty-state.compone
     </div>
 
     @if (sprints().length === 0 && !loading()) {
-      <pp-empty-state icon="sprints" title="No active or planned sprints" description="Open a project workspace to plan and start sprints from your backlog.">
+      <pp-empty-state
+        icon="sprints"
+        title="No active or planned sprints"
+        description="Open a project workspace to plan and start sprints from your backlog."
+      >
         <a routerLink="/projects" class="btn btn-primary">Open Projects</a>
       </pp-empty-state>
     } @else {
@@ -29,15 +33,26 @@ import { EmptyStateComponent } from '../../shared/components/empty-state.compone
                 <h2 class="card-title">{{ s.name }}</h2>
                 <p class="card-subtitle">{{ s.project?.key }} — {{ s.project?.name }}</p>
               </div>
-              <pp-badge [tone]="s.status === 'ACTIVE' ? 'success' : 'accent'">{{ s.status }}</pp-badge>
+              <pp-badge [tone]="s.status === 'ACTIVE' ? 'success' : 'accent'">{{
+                s.status
+              }}</pp-badge>
             </div>
             <p class="goal">{{ s.goal || 'No sprint goal set.' }}</p>
             <div class="meta-row tabular">
-              <span>Committed: <strong>{{ s.committedPoints }} pts</strong></span>
-              <span>Completed: <strong>{{ s.completedPoints }} pts</strong></span>
+              <span
+                >Committed: <strong>{{ s.committedPoints }} pts</strong></span
+              >
+              <span
+                >Completed: <strong>{{ s.completedPoints }} pts</strong></span
+              >
               <span>{{ s.startDate || 'TBD' }} → {{ s.endDate || 'TBD' }}</span>
             </div>
-            <a [routerLink]="['/projects', s.projectId]" [queryParams]="{ tab: 'agile' }" class="btn btn-secondary btn-sm" style="margin-top:12px;">
+            <a
+              [routerLink]="['/projects', s.projectId]"
+              [queryParams]="{ tab: 'agile' }"
+              class="btn btn-secondary btn-sm"
+              style="margin-top:12px;"
+            >
               Open Sprint Board →
             </a>
           </div>
@@ -46,8 +61,18 @@ import { EmptyStateComponent } from '../../shared/components/empty-state.compone
     }
   `,
   styles: `
-    .goal { margin: 0 0 12px; font-size: 13px; color: var(--text-secondary); }
-    .meta-row { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--text-muted); }
+    .goal {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
   `,
 })
 export class SprintsOverviewComponent implements OnInit {

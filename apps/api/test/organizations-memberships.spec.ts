@@ -69,24 +69,43 @@ describe('OrganizationsService & MembershipsService (unit)', () => {
           const matchUser = where.userId ? m.userId === where.userId : true;
           const matchStatus = where.status ? m.status === where.status : true;
           if (matchId && matchOrg && matchUser && matchStatus) {
-            return { ...m, user: users.get(m.userId) ?? { id: m.userId, email: 'a@b.com', fullName: 'User', avatarUrl: null, jobTitle: null } };
+            return {
+              ...m,
+              user: users.get(m.userId) ?? {
+                id: m.userId,
+                email: 'a@b.com',
+                fullName: 'User',
+                avatarUrl: null,
+                jobTitle: null,
+              },
+            };
           }
         }
         return null;
       }),
-      count: jest.fn(async ({ where }: any) =>
-        Array.from(members.values()).filter(
-          (m) =>
-            m.organizationId === where.organizationId &&
-            (!where.role || m.role === where.role) &&
-            (!where.status || m.status === where.status),
-        ).length,
+      count: jest.fn(
+        async ({ where }: any) =>
+          Array.from(members.values()).filter(
+            (m) =>
+              m.organizationId === where.organizationId &&
+              (!where.role || m.role === where.role) &&
+              (!where.status || m.status === where.status),
+          ).length,
       ),
       update: jest.fn(async ({ where, data }: any) => {
         const m = members.get(where.id);
         const next = { ...m, ...data };
         members.set(m.id, next);
-        return { ...next, user: users.get(next.userId) ?? { id: next.userId, email: 'a@b.com', fullName: 'User', avatarUrl: null, jobTitle: null } };
+        return {
+          ...next,
+          user: users.get(next.userId) ?? {
+            id: next.userId,
+            email: 'a@b.com',
+            fullName: 'User',
+            avatarUrl: null,
+            jobTitle: null,
+          },
+        };
       }),
       upsert: jest.fn(async ({ where, create, update }: any) => {
         const existing = Array.from(members.values()).find(
@@ -191,8 +210,20 @@ describe('OrganizationsService & MembershipsService (unit)', () => {
     users.clear();
     emailProvider.clear();
     jest.clearAllMocks();
-    users.set('u-maya', { id: 'u-maya', email: 'maya@acme.com', fullName: 'Maya', avatarUrl: null, jobTitle: 'Admin' });
-    users.set('u-sam', { id: 'u-sam', email: 'sam@acme.com', fullName: 'Sam', avatarUrl: null, jobTitle: 'Dev' });
+    users.set('u-maya', {
+      id: 'u-maya',
+      email: 'maya@acme.com',
+      fullName: 'Maya',
+      avatarUrl: null,
+      jobTitle: 'Admin',
+    });
+    users.set('u-sam', {
+      id: 'u-sam',
+      email: 'sam@acme.com',
+      fullName: 'Sam',
+      avatarUrl: null,
+      jobTitle: 'Dev',
+    });
   });
 
   it('creates an organization with creator as ORG_ADMIN and prevents duplicate slugs', async () => {
@@ -216,12 +247,18 @@ describe('OrganizationsService & MembershipsService (unit)', () => {
     };
 
     await expect(
-      memberService.updateMember(orgCtx, 'u-maya', adminMembership.id, { role: OrgRole.DEVELOPER }, {}),
+      memberService.updateMember(
+        orgCtx,
+        'u-maya',
+        adminMembership.id,
+        { role: OrgRole.DEVELOPER },
+        {},
+      ),
     ).rejects.toThrow(BadRequestException);
 
-    await expect(memberService.removeMember(orgCtx, 'u-maya', adminMembership.id, {})).rejects.toThrow(
-      BadRequestException,
-    );
+    await expect(
+      memberService.removeMember(orgCtx, 'u-maya', adminMembership.id, {}),
+    ).rejects.toThrow(BadRequestException);
   });
 
   it('invites a member, blocks mismatched email accept, blocks revoked invite, and accepts valid invite', async () => {
@@ -234,8 +271,19 @@ describe('OrganizationsService & MembershipsService (unit)', () => {
       permissions: resolveRolePermissions(OrgRole.ORG_ADMIN),
     };
 
-    const actor = { id: 'u-maya', email: 'maya@acme.com', fullName: 'Maya', isSuperAdmin: false, sessionId: 's1' };
-    await memberService.inviteMember(orgCtx, actor, { email: 'sam@acme.com', role: OrgRole.DEVELOPER }, {});
+    const actor = {
+      id: 'u-maya',
+      email: 'maya@acme.com',
+      fullName: 'Maya',
+      isSuperAdmin: false,
+      sessionId: 's1',
+    };
+    await memberService.inviteMember(
+      orgCtx,
+      actor,
+      { email: 'sam@acme.com', role: OrgRole.DEVELOPER },
+      {},
+    );
     expect(emailProvider.sent).toHaveLength(1);
 
     const token = decodeURIComponent(emailProvider.sent[0]!.text.match(/token=([^\s]+)/)![1]!);
@@ -246,7 +294,13 @@ describe('OrganizationsService & MembershipsService (unit)', () => {
     );
 
     // Correct email accepts
-    const samUser = { id: 'u-sam', email: 'sam@acme.com', fullName: 'Sam', isSuperAdmin: false, sessionId: 's2' };
+    const samUser = {
+      id: 'u-sam',
+      email: 'sam@acme.com',
+      fullName: 'Sam',
+      isSuperAdmin: false,
+      sessionId: 's2',
+    };
     const joined = await memberService.acceptInvitation(samUser, token, {});
     expect(joined.role).toBe(OrgRole.DEVELOPER);
     expect(joined.status).toBe(MemberStatus.ACTIVE);
@@ -264,7 +318,13 @@ describe('OrganizationsService & MembershipsService (unit)', () => {
 
     await expect(
       memberService.acceptInvitation(
-        { id: 'u-rev', email: 'revoked@acme.com', fullName: 'Rev', isSuperAdmin: false, sessionId: 's3' },
+        {
+          id: 'u-rev',
+          email: 'revoked@acme.com',
+          fullName: 'Rev',
+          isSuperAdmin: false,
+          sessionId: 's3',
+        },
         token2,
         {},
       ),

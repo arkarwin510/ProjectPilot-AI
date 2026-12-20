@@ -78,9 +78,9 @@ describe('RBAC & Multi-Tenant Guards (unit)', () => {
     expect(() =>
       superGuard.canActivate(makeContext({ user: { id: 'u1', isSuperAdmin: false } })),
     ).toThrow(ForbiddenException);
-    expect(
-      superGuard.canActivate(makeContext({ user: { id: 'u1', isSuperAdmin: true } })),
-    ).toBe(true);
+    expect(superGuard.canActivate(makeContext({ user: { id: 'u1', isSuperAdmin: true } }))).toBe(
+      true,
+    );
   });
 
   it('TenantContextGuard rejects missing UUID and returns 404 for cross-org access', async () => {

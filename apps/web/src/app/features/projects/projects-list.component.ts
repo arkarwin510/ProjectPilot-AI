@@ -18,7 +18,9 @@ import { IconComponent } from '../../shared/components/icon.component';
     <div class="page-header">
       <div>
         <h1 class="page-title">Projects</h1>
-        <p class="page-subtitle">Manage scope, milestones, sprints, budgets, and delivery health.</p>
+        <p class="page-subtitle">
+          Manage scope, milestones, sprints, budgets, and delivery health.
+        </p>
       </div>
       @if (auth.hasPermission('project:create')) {
         <button type="button" class="btn btn-primary" (click)="showCreate.set(!showCreate())">
@@ -32,7 +34,9 @@ import { IconComponent } from '../../shared/components/icon.component';
       <div class="card" style="margin-bottom:20px;">
         <div class="card-header">
           <h2 class="card-title">Create Project</h2>
-          <button type="button" class="btn btn-ghost btn-sm" (click)="showCreate.set(false)">Close</button>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="showCreate.set(false)">
+            Close
+          </button>
         </div>
         @if (createError()) {
           <div class="alert alert-error">{{ createError() }}</div>
@@ -45,7 +49,12 @@ import { IconComponent } from '../../shared/components/icon.component';
             </div>
             <div class="field">
               <label for="pname">Project name</label>
-              <input id="pname" class="input" formControlName="name" placeholder="Enterprise CRM Rollout" />
+              <input
+                id="pname"
+                class="input"
+                formControlName="name"
+                placeholder="Enterprise CRM Rollout"
+              />
             </div>
             <div class="field">
               <label for="pprio">Priority</label>
@@ -59,7 +68,13 @@ import { IconComponent } from '../../shared/components/icon.component';
           </div>
           <div class="field">
             <label for="pdesc">Description</label>
-            <textarea id="pdesc" rows="2" class="textarea" formControlName="description" placeholder="Project scope and goals"></textarea>
+            <textarea
+              id="pdesc"
+              rows="2"
+              class="textarea"
+              formControlName="description"
+              placeholder="Project scope and goals"
+            ></textarea>
           </div>
           <div class="grid-3">
             <div class="field">
@@ -72,7 +87,12 @@ import { IconComponent } from '../../shared/components/icon.component';
             </div>
             <div class="field">
               <label for="pbudget">Initial budget (USD)</label>
-              <input id="pbudget" type="number" class="input tabular" formControlName="initialBudget" />
+              <input
+                id="pbudget"
+                type="number"
+                class="input tabular"
+                formControlName="initialBudget"
+              />
             </div>
           </div>
           <button type="submit" class="btn btn-primary" [disabled]="saving()">
@@ -114,7 +134,15 @@ import { IconComponent } from '../../shared/components/icon.component';
           <a [routerLink]="['/projects', p.id]" class="card proj-card">
             <div class="proj-top">
               <span class="mono key-chip">{{ p.key }}</span>
-              <pp-badge [tone]="p.health === 'CRITICAL' ? 'danger' : p.health === 'AT_RISK' ? 'warning' : 'success'">
+              <pp-badge
+                [tone]="
+                  p.health === 'CRITICAL'
+                    ? 'danger'
+                    : p.health === 'AT_RISK'
+                      ? 'warning'
+                      : 'success'
+                "
+              >
                 {{ p.health.replace('_', ' ') }}
               </pp-badge>
             </div>
@@ -142,17 +170,78 @@ import { IconComponent } from '../../shared/components/icon.component';
     }
   `,
   styles: `
-    .filters { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
-    .proj-card { display: flex; flex-direction: column; gap: 10px; color: inherit; text-decoration: none; transition: border-color 120ms ease; }
-    .proj-card:hover { border-color: var(--accent-primary); text-decoration: none; }
-    .proj-top { display: flex; justify-content: space-between; align-items: center; }
-    .key-chip { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 5px; background: var(--bg-elevated); color: var(--text-secondary); }
-    .proj-name { margin: 0; font-size: 15px; font-weight: 600; }
-    .proj-desc { margin: 0; font-size: 12px; color: var(--text-muted); min-height: 34px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .progress-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
-    .bar-track { height: 6px; background: var(--bg-elevated); border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; background: var(--accent-primary); border-radius: 999px; }
-    .proj-foot { display: flex; gap: 12px; font-size: 12px; color: var(--text-secondary); border-top: 1px solid var(--border-subtle); padding-top: 10px; }
+    .filters {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .proj-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      color: inherit;
+      text-decoration: none;
+      transition: border-color 120ms ease;
+    }
+    .proj-card:hover {
+      border-color: var(--accent-primary);
+      text-decoration: none;
+    }
+    .proj-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .key-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+    }
+    .proj-name {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .proj-desc {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      min-height: 34px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .bar-track {
+      height: 6px;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--accent-primary);
+      border-radius: 999px;
+    }
+    .proj-foot {
+      display: flex;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 10px;
+    }
   `,
 })
 export class ProjectsListComponent implements OnInit {
@@ -186,13 +275,15 @@ export class ProjectsListComponent implements OnInit {
 
   load(): void {
     this.loading.set(true);
-    this.ws.listProjects({ search: this.search || undefined, status: this.status || undefined }).subscribe({
-      next: (res) => {
-        this.projects.set(res.data);
-        this.loading.set(false);
-      },
-      error: () => this.loading.set(false),
-    });
+    this.ws
+      .listProjects({ search: this.search || undefined, status: this.status || undefined })
+      .subscribe({
+        next: (res) => {
+          this.projects.set(res.data);
+          this.loading.set(false);
+        },
+        error: () => this.loading.set(false),
+      });
   }
 
   onSearch(e: Event): void {
@@ -227,7 +318,15 @@ export class ProjectsListComponent implements OnInit {
       .subscribe({
         next: () => {
           this.toast.success(`Project ${raw.key} created.`);
-          this.form.reset({ key: '', name: '', description: '', priority: 'MEDIUM', startDate: '', endDate: '', initialBudget: 0 });
+          this.form.reset({
+            key: '',
+            name: '',
+            description: '',
+            priority: 'MEDIUM',
+            startDate: '',
+            endDate: '',
+            initialBudget: 0,
+          });
           this.showCreate.set(false);
           this.saving.set(false);
           this.load();

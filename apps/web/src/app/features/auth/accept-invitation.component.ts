@@ -23,7 +23,9 @@ import { ToastService } from '../../core/services/toast.service';
         } @else if (loading()) {
           <p class="auth-subtitle">Checking your session...</p>
         } @else if (!auth.isAuthenticated()) {
-          <p class="auth-subtitle">Sign in or create an account using the invited email to accept.</p>
+          <p class="auth-subtitle">
+            Sign in or create an account using the invited email to accept.
+          </p>
           <div style="display:flex;gap:8px;">
             <a
               routerLink="/login"
@@ -44,7 +46,8 @@ import { ToastService } from '../../core/services/toast.service';
           </div>
         } @else {
           <p class="auth-subtitle">
-            Signed in as <strong>{{ auth.user()?.email }}</strong>. Click below to join the organization.
+            Signed in as <strong>{{ auth.user()?.email }}</strong>. Click below to join the
+            organization.
           </p>
           @if (errorMessage()) {
             <div class="alert alert-error" role="alert">{{ errorMessage() }}</div>

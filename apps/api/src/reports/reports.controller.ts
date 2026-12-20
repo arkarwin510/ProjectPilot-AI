@@ -19,7 +19,9 @@ export class ReportsController {
   }
 
   @Get('projects/:projectId/summary')
-  @ApiOperation({ summary: 'Project progress, health, overdue, sprint, and optional budget report' })
+  @ApiOperation({
+    summary: 'Project progress, health, overdue, sprint, and optional budget report',
+  })
   projectReport(
     @CurrentOrg() org: ActiveOrgContext,
     @CurrentUser() user: AuthenticatedUser,

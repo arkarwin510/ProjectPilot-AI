@@ -40,7 +40,12 @@ import { AuthService } from '../../core/services/auth.service';
             }
           </div>
 
-          <button type="submit" class="btn btn-primary" style="width:100%;" [disabled]="submitting()">
+          <button
+            type="submit"
+            class="btn btn-primary"
+            style="width:100%;"
+            [disabled]="submitting()"
+          >
             {{ submitting() ? 'Sending...' : 'Send reset link' }}
           </button>
         </form>

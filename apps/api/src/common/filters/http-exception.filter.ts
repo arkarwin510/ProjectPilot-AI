@@ -57,10 +57,7 @@ export class GlobalHttpExceptionFilter implements ExceptionFilter {
         error = 'Bad Request';
         message = 'Referenced record does not exist or cannot be modified.';
       } else {
-        this.logger.error(
-          `Prisma error ${exception.code} [${correlationId}]`,
-          exception.stack,
-        );
+        this.logger.error(`Prisma error ${exception.code} [${correlationId}]`, exception.stack);
       }
     } else if (exception instanceof Error) {
       this.logger.error(

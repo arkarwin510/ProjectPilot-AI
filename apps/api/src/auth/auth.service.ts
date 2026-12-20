@@ -159,7 +159,10 @@ export class AuthService {
     return { response: { accessToken, user: profile }, refreshToken };
   }
 
-  async refresh(rawRefreshToken: string | undefined, meta: RequestMeta): Promise<AuthSessionResult> {
+  async refresh(
+    rawRefreshToken: string | undefined,
+    meta: RequestMeta,
+  ): Promise<AuthSessionResult> {
     if (!rawRefreshToken) {
       throw new UnauthorizedException('Refresh token is missing.');
     }
@@ -194,7 +197,9 @@ export class AuthService {
         correlationId: meta.correlationId,
       });
       this.logger.warn(`Refresh token reuse detected for user=${existing.userId}`);
-      throw new UnauthorizedException('Session invalidated due to token reuse. Please sign in again.');
+      throw new UnauthorizedException(
+        'Session invalidated due to token reuse. Please sign in again.',
+      );
     }
 
     if (existing.expiresAt <= new Date() || existing.user.deletedAt) {

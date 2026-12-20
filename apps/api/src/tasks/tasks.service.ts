@@ -147,7 +147,9 @@ export class TasksService {
     projectId: string,
     dto: CreateTaskDto,
   ) {
-    const access = await this.access.assertAccess(org, user.id, projectId, [Permission.TASK_CREATE]);
+    const access = await this.access.assertAccess(org, user.id, projectId, [
+      Permission.TASK_CREATE,
+    ]);
     if (access.projectStatus === ProjectStatus.ARCHIVED) {
       throw new BadRequestException('Cannot create tasks in an archived project.');
     }
@@ -155,7 +157,12 @@ export class TasksService {
     return this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) => {
       if (dto.parentTaskId) {
         const parent = await tx.task.findFirst({
-          where: { id: dto.parentTaskId, projectId, organizationId: org.organizationId, deletedAt: null },
+          where: {
+            id: dto.parentTaskId,
+            projectId,
+            organizationId: org.organizationId,
+            deletedAt: null,
+          },
         });
         if (!parent) throw new BadRequestException('Parent task not found in this project.');
         if (parent.parentTaskId) {
@@ -207,7 +214,12 @@ export class TasksService {
             throw new BadRequestException(`Assignee ${uid} is not an active organization member.`);
           }
           await tx.taskAssignee.create({
-            data: { organizationId: org.organizationId, taskId: task.id, userId: uid, assignedById: user.id },
+            data: {
+              organizationId: org.organizationId,
+              taskId: task.id,
+              userId: uid,
+              assignedById: user.id,
+            },
           });
           if (uid !== user.id) {
             await this.notifications.notify(
@@ -285,7 +297,13 @@ export class TasksService {
       });
       if (!task) throw new NotFoundException('Task not found.');
 
-      const access = await this.access.assertAccess(org, user.id, task.projectId, [Permission.TASK_READ], tx);
+      const access = await this.access.assertAccess(
+        org,
+        user.id,
+        task.projectId,
+        [Permission.TASK_READ],
+        tx,
+      );
       if (access.isViewer && task.isInternal) {
         throw new NotFoundException('Task not found.');
       }
@@ -346,12 +364,7 @@ export class TasksService {
     });
   }
 
-  async update(
-    org: ActiveOrgContext,
-    user: AuthenticatedUser,
-    taskId: string,
-    dto: UpdateTaskDto,
-  ) {
+  async update(org: ActiveOrgContext, user: AuthenticatedUser, taskId: string, dto: UpdateTaskDto) {
     return this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) => {
       const existing = await tx.task.findFirst({
         where: { id: taskId, organizationId: org.organizationId, deletedAt: null },
@@ -359,21 +372,28 @@ export class TasksService {
       });
       if (!existing) throw new NotFoundException('Task not found.');
 
-      const access = await this.access.assertAccess(org, user.id, existing.projectId, [Permission.TASK_UPDATE], tx);
+      const access = await this.access.assertAccess(
+        org,
+        user.id,
+        existing.projectId,
+        [Permission.TASK_UPDATE],
+        tx,
+      );
       if (access.projectStatus === ProjectStatus.ARCHIVED) {
         throw new BadRequestException('Cannot edit tasks in an archived project.');
       }
 
       if (dto.priority !== undefined && dto.priority !== existing.priority) {
-        if (!access.permissions.includes(Permission.TASK_PRIORITY_UPDATE) && access.effectiveRole !== 'DEVELOPER') {
+        if (
+          !access.permissions.includes(Permission.TASK_PRIORITY_UPDATE) &&
+          access.effectiveRole !== 'DEVELOPER'
+        ) {
           throw new ForbiddenException('Missing permission to change task priority.');
         }
       }
 
       if (dto.version !== undefined && dto.version !== existing.version) {
-        throw new ConflictException(
-          'Task was modified by another user. Refresh and try again.',
-        );
+        throw new ConflictException('Task was modified by another user. Refresh and try again.');
       }
 
       const nextStatus = dto.status ?? (existing.status as TaskStatus);
@@ -398,7 +418,9 @@ export class TasksService {
           ...(dto.startDate !== undefined
             ? { startDate: dto.startDate ? new Date(dto.startDate) : null }
             : {}),
-          ...(dto.dueDate !== undefined ? { dueDate: dto.dueDate ? new Date(dto.dueDate) : null } : {}),
+          ...(dto.dueDate !== undefined
+            ? { dueDate: dto.dueDate ? new Date(dto.dueDate) : null }
+            : {}),
           ...(dto.estimatedHours !== undefined ? { estimatedHours: dto.estimatedHours } : {}),
           ...(dto.actualHours !== undefined ? { actualHours: dto.actualHours } : {}),
           ...(dto.storyPoints !== undefined ? { storyPoints: dto.storyPoints } : {}),
@@ -492,7 +514,12 @@ export class TasksService {
     });
   }
 
-  async setLabels(org: ActiveOrgContext, user: AuthenticatedUser, taskId: string, labelIds: string[]) {
+  async setLabels(
+    org: ActiveOrgContext,
+    user: AuthenticatedUser,
+    taskId: string,
+    labelIds: string[],
+  ) {
     return this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) => {
       const task = await tx.task.findFirst({
         where: { id: taskId, organizationId: org.organizationId, deletedAt: null },
@@ -621,7 +648,13 @@ export class TasksService {
         where: { id: dependencyId, organizationId: org.organizationId },
       });
       if (!dep) throw new NotFoundException('Dependency not found.');
-      await this.access.assertAccess(org, user.id, dep.projectId, [Permission.DEPENDENCY_MANAGE], tx);
+      await this.access.assertAccess(
+        org,
+        user.id,
+        dep.projectId,
+        [Permission.DEPENDENCY_MANAGE],
+        tx,
+      );
       await tx.taskDependency.delete({ where: { id: dependencyId } });
     });
   }
@@ -638,7 +671,13 @@ export class TasksService {
         where: { id: taskId, organizationId: org.organizationId, deletedAt: null },
       });
       if (!task) throw new NotFoundException('Task not found.');
-      const access = await this.access.assertAccess(org, user.id, task.projectId, [Permission.COMMENT_CREATE], tx);
+      const access = await this.access.assertAccess(
+        org,
+        user.id,
+        task.projectId,
+        [Permission.COMMENT_CREATE],
+        tx,
+      );
 
       const comment = await tx.taskComment.create({
         data: {
@@ -653,9 +692,9 @@ export class TasksService {
         include: { author: { select: { id: true, fullName: true, email: true } } },
       });
 
-      const mentions = Array.from(dto.bodyMd.matchAll(/@([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g)).map((m) =>
-        m[1]!.toLowerCase(),
-      );
+      const mentions = Array.from(
+        dto.bodyMd.matchAll(/@([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g),
+      ).map((m) => m[1]!.toLowerCase());
       if (mentions.length > 0) {
         const mentionedUsers = await tx.user.findMany({
           where: { email: { in: mentions }, id: { not: user.id } },
@@ -689,7 +728,9 @@ export class TasksService {
 
   // Discussions
   async listDiscussions(org: ActiveOrgContext, user: AuthenticatedUser, projectId: string) {
-    const access = await this.access.assertAccess(org, user.id, projectId, [Permission.PROJECT_READ]);
+    const access = await this.access.assertAccess(org, user.id, projectId, [
+      Permission.PROJECT_READ,
+    ]);
     return this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) =>
       tx.discussion.findMany({
         where: {
@@ -760,7 +801,9 @@ export class TasksService {
 
   // Meeting notes, decisions & action items
   async listMeetingNotes(org: ActiveOrgContext, user: AuthenticatedUser, projectId: string) {
-    const access = await this.access.assertAccess(org, user.id, projectId, [Permission.PROJECT_READ]);
+    const access = await this.access.assertAccess(org, user.id, projectId, [
+      Permission.PROJECT_READ,
+    ]);
     if (access.isViewer) throw new ForbiddenException('Meeting notes are internal only.');
 
     return this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) =>
@@ -799,7 +842,11 @@ export class TasksService {
           attendeeIds: dto.attendeeIds ?? [],
           createdById: user.id,
         },
-        include: { decisions: true, actionItems: true, createdBy: { select: { id: true, fullName: true } } },
+        include: {
+          decisions: true,
+          actionItems: true,
+          createdBy: { select: { id: true, fullName: true } },
+        },
       }),
     );
   }
@@ -811,9 +858,17 @@ export class TasksService {
     dto: CreateDecisionDto,
   ) {
     return this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) => {
-      const note = await tx.meetingNote.findFirst({ where: { id: noteId, organizationId: org.organizationId } });
+      const note = await tx.meetingNote.findFirst({
+        where: { id: noteId, organizationId: org.organizationId },
+      });
       if (!note) throw new NotFoundException('Meeting note not found.');
-      await this.access.assertAccess(org, user.id, note.projectId, [Permission.MEETING_NOTE_MANAGE], tx);
+      await this.access.assertAccess(
+        org,
+        user.id,
+        note.projectId,
+        [Permission.MEETING_NOTE_MANAGE],
+        tx,
+      );
       return tx.decision.create({
         data: {
           organizationId: org.organizationId,
@@ -833,9 +888,17 @@ export class TasksService {
     dto: CreateActionItemDto,
   ) {
     return this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) => {
-      const note = await tx.meetingNote.findFirst({ where: { id: noteId, organizationId: org.organizationId } });
+      const note = await tx.meetingNote.findFirst({
+        where: { id: noteId, organizationId: org.organizationId },
+      });
       if (!note) throw new NotFoundException('Meeting note not found.');
-      await this.access.assertAccess(org, user.id, note.projectId, [Permission.MEETING_NOTE_MANAGE], tx);
+      await this.access.assertAccess(
+        org,
+        user.id,
+        note.projectId,
+        [Permission.MEETING_NOTE_MANAGE],
+        tx,
+      );
       return tx.actionItem.create({
         data: {
           organizationId: org.organizationId,
@@ -848,18 +911,25 @@ export class TasksService {
     });
   }
 
-  async promoteActionItemToTask(org: ActiveOrgContext, user: AuthenticatedUser, actionItemId: string) {
-    const item = await this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) => {
-      const found = await tx.actionItem.findFirst({
-        where: { id: actionItemId, organizationId: org.organizationId },
-        include: { meetingNote: { select: { projectId: true } } },
-      });
-      if (!found) throw new NotFoundException('Action item not found.');
-      if (found.promotedTaskId) {
-        throw new ConflictException('Action item has already been promoted to a task.');
-      }
-      return found;
-    });
+  async promoteActionItemToTask(
+    org: ActiveOrgContext,
+    user: AuthenticatedUser,
+    actionItemId: string,
+  ) {
+    const item = await this.prisma.runInContext(
+      { organizationId: org.organizationId },
+      async (tx) => {
+        const found = await tx.actionItem.findFirst({
+          where: { id: actionItemId, organizationId: org.organizationId },
+          include: { meetingNote: { select: { projectId: true } } },
+        });
+        if (!found) throw new NotFoundException('Action item not found.');
+        if (found.promotedTaskId) {
+          throw new ConflictException('Action item has already been promoted to a task.');
+        }
+        return found;
+      },
+    );
 
     const createdTask = await this.create(org, user, item.meetingNote.projectId, {
       title: item.description.slice(0, 200),
@@ -884,7 +954,12 @@ export class TasksService {
         include: { user: { select: { id: true, fullName: true, email: true } } },
       },
       labels: { include: { label: true } },
-      _count: { select: { subtasks: { where: { deletedAt: null } }, comments: { where: { deletedAt: null } } } },
+      _count: {
+        select: {
+          subtasks: { where: { deletedAt: null } },
+          comments: { where: { deletedAt: null } },
+        },
+      },
     } as const;
   }
 

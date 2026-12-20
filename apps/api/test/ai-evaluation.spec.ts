@@ -1,6 +1,11 @@
 import { ConflictException, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { AIToolStatus, OrgRole, Permission, resolveRolePermissions } from '@projectpilot/shared-types';
+import {
+  AIToolStatus,
+  OrgRole,
+  Permission,
+  resolveRolePermissions,
+} from '@projectpilot/shared-types';
 import { ProviderRegistryService } from '../src/ai/providers/provider-registry.service';
 import {
   extractJsonObject,
@@ -31,15 +36,39 @@ describe('AI Project Manager Evaluation Suite', () => {
                 acceptanceCriteria: 'Invoices match ledger totals.',
                 storyPoints: 5,
                 tasks: [
-                  { tempId: 'T1', title: 'Design invoice schema', type: 'TASK', priority: 'HIGH', estimatedHours: 6, storyPoints: 3, requiredSkills: ['PostgreSQL'], dependsOnTempIds: [] },
-                  { tempId: 'T2', title: 'Build invoice API', type: 'FEATURE', priority: 'HIGH', estimatedHours: 10, storyPoints: 5, requiredSkills: ['NestJS'], dependsOnTempIds: ['T1'] },
+                  {
+                    tempId: 'T1',
+                    title: 'Design invoice schema',
+                    type: 'TASK',
+                    priority: 'HIGH',
+                    estimatedHours: 6,
+                    storyPoints: 3,
+                    requiredSkills: ['PostgreSQL'],
+                    dependsOnTempIds: [],
+                  },
+                  {
+                    tempId: 'T2',
+                    title: 'Build invoice API',
+                    type: 'FEATURE',
+                    priority: 'HIGH',
+                    estimatedHours: 10,
+                    storyPoints: 5,
+                    requiredSkills: ['NestJS'],
+                    dependsOnTempIds: ['T1'],
+                  },
                 ],
               },
             ],
           },
         ],
         milestones: [{ title: 'Alpha Ready', dueDayOffset: 21 }],
-        risks: [{ title: 'Tax calculation drift', severity: 'HIGH', mitigation: 'Add decimal unit tests' }],
+        risks: [
+          {
+            title: 'Tax calculation drift',
+            severity: 'HIGH',
+            mitigation: 'Add decimal unit tests',
+          },
+        ],
       });
 
       const res = validateProjectPlan(extractJsonObject(raw));
@@ -79,8 +108,20 @@ describe('AI Project Manager Evaluation Suite', () => {
     it('strips fabricated task keys not present in the real database facts snapshot', () => {
       const allowed = new Set(['PPA-7', 'M2: Agile Beta']);
       const llmOutput = [
-        { title: 'Overdue blocker', severity: 'CRITICAL', evidence: 'PPA-7 overdue', evidenceRefs: ['PPA-7'], recommendation: 'Fix timezone bug' },
-        { title: 'Invented slip', severity: 'HIGH', evidence: 'PPA-999 delayed', evidenceRefs: ['PPA-999'], recommendation: 'Hallucinated' },
+        {
+          title: 'Overdue blocker',
+          severity: 'CRITICAL',
+          evidence: 'PPA-7 overdue',
+          evidenceRefs: ['PPA-7'],
+          recommendation: 'Fix timezone bug',
+        },
+        {
+          title: 'Invented slip',
+          severity: 'HIGH',
+          evidence: 'PPA-999 delayed',
+          evidenceRefs: ['PPA-999'],
+          recommendation: 'Hallucinated',
+        },
       ];
 
       const grounded = filterGroundedRisks(llmOutput, allowed);
@@ -123,7 +164,9 @@ describe('AI Project Manager Evaluation Suite', () => {
                 idempotencyKey: 'idem-1',
                 expiresAt: new Date(Date.now() + 3600000),
               })),
-              updateMany: jest.fn(async () => ({ count: status === AIToolStatus.PENDING_APPROVAL ? 1 : 0 })),
+              updateMany: jest.fn(async () => ({
+                count: status === AIToolStatus.PENDING_APPROVAL ? 1 : 0,
+              })),
               update: jest.fn(async ({ data }: any) => {
                 status = data.status;
                 return { id: 'exec-1', status, resultSummaryJson: data.resultSummaryJson };
@@ -156,7 +199,11 @@ describe('AI Project Manager Evaluation Suite', () => {
         permissions: resolveRolePermissions(OrgRole.DEVELOPER),
       };
       await expect(
-        service.approveExecution(devOrg, { id: 'u2', email: 'd@a.com', fullName: 'Dev', isSuperAdmin: false, sessionId: 's1' }, 'exec-1'),
+        service.approveExecution(
+          devOrg,
+          { id: 'u2', email: 'd@a.com', fullName: 'Dev', isSuperAdmin: false, sessionId: 's1' },
+          'exec-1',
+        ),
       ).rejects.toThrow(ConflictException);
       expect(tasks.create).not.toHaveBeenCalled();
 
@@ -167,7 +214,13 @@ describe('AI Project Manager Evaluation Suite', () => {
         role: OrgRole.PROJECT_MANAGER,
         permissions: resolveRolePermissions(OrgRole.PROJECT_MANAGER),
       };
-      const pmUser = { id: 'u1', email: 'pm@a.com', fullName: 'PM', isSuperAdmin: false, sessionId: 's2' };
+      const pmUser = {
+        id: 'u1',
+        email: 'pm@a.com',
+        fullName: 'PM',
+        isSuperAdmin: false,
+        sessionId: 's2',
+      };
       const first = await service.approveExecution(pmOrg, pmUser, 'exec-1', 'idem-1');
       expect(first.status).toBe(AIToolStatus.EXECUTED);
       expect(tasks.create).toHaveBeenCalledTimes(1);
@@ -220,6 +273,8 @@ describe('AI Project Manager Evaluation Suite', () => {
   // Quick sanity check on Permission enum usage
   it('includes AI permission codes in PM and ORG_ADMIN roles', () => {
     expect(resolveRolePermissions(OrgRole.PROJECT_MANAGER)).toContain(Permission.AI_PLAN_APPROVE);
-    expect(resolveRolePermissions(OrgRole.VIEWER_CLIENT)).not.toContain(Permission.AI_ASSISTANT_QUERY);
+    expect(resolveRolePermissions(OrgRole.VIEWER_CLIENT)).not.toContain(
+      Permission.AI_ASSISTANT_QUERY,
+    );
   });
 });

@@ -16,7 +16,8 @@ import { IconComponent } from '../../shared/components/icon.component';
       <div>
         <h1 class="page-title">{{ auth.activeOrg()?.name ?? 'Overview' }}</h1>
         <p class="page-subtitle">
-          Live portfolio health, delivery progress, milestones, and activity computed from PostgreSQL.
+          Live portfolio health, delivery progress, milestones, and activity computed from
+          PostgreSQL.
         </p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -45,24 +46,38 @@ import { IconComponent } from '../../shared/components/icon.component';
       <div class="grid-4" style="margin-bottom:20px;">
         <div class="card stat-card">
           <span class="stat-label">Active Projects</span>
-          <strong class="stat-value tabular">{{ d.activeProjectCount }} / {{ d.projectCount }}</strong>
-          <span class="stat-meta">{{ d.memberCount }} members · {{ d.pendingInvitationCount }} pending invites</span>
+          <strong class="stat-value tabular"
+            >{{ d.activeProjectCount }} / {{ d.projectCount }}</strong
+          >
+          <span class="stat-meta"
+            >{{ d.memberCount }} members · {{ d.pendingInvitationCount }} pending invites</span
+          >
         </div>
         <div class="card stat-card">
           <span class="stat-label">Task Completion</span>
           <strong class="stat-value tabular">{{ d.completionRatePercent }}%</strong>
-          <span class="stat-meta tabular">{{ d.completedTaskCount }} of {{ d.taskCount }} tasks done</span>
+          <span class="stat-meta tabular"
+            >{{ d.completedTaskCount }} of {{ d.taskCount }} tasks done</span
+          >
         </div>
         <div class="card stat-card">
           <span class="stat-label">Overdue Tasks</span>
-          <strong class="stat-value tabular" [style.color]="d.overdueTaskCount > 0 ? 'var(--status-danger)' : 'var(--status-success)'">
+          <strong
+            class="stat-value tabular"
+            [style.color]="
+              d.overdueTaskCount > 0 ? 'var(--status-danger)' : 'var(--status-success)'
+            "
+          >
             {{ d.overdueTaskCount }}
           </strong>
           <span class="stat-meta">Past due date & incomplete</span>
         </div>
         <div class="card stat-card">
           <span class="stat-label">Blocked Tasks</span>
-          <strong class="stat-value tabular" [style.color]="d.blockedTaskCount > 0 ? 'var(--status-warning)' : 'var(--text-primary)'">
+          <strong
+            class="stat-value tabular"
+            [style.color]="d.blockedTaskCount > 0 ? 'var(--status-warning)' : 'var(--text-primary)'"
+          >
             {{ d.blockedTaskCount }}
           </strong>
           <span class="stat-meta">Needs dependency resolution</span>
@@ -78,17 +93,32 @@ import { IconComponent } from '../../shared/components/icon.component';
           <div class="bar-list">
             <div class="bar-item">
               <span>On Track</span>
-              <div class="bar-track"><div class="bar-fill success" [style.width.%]="pct(d.healthBreakdown.ON_TRACK, d.projectCount)"></div></div>
+              <div class="bar-track">
+                <div
+                  class="bar-fill success"
+                  [style.width.%]="pct(d.healthBreakdown.ON_TRACK, d.projectCount)"
+                ></div>
+              </div>
               <strong class="tabular">{{ d.healthBreakdown.ON_TRACK }}</strong>
             </div>
             <div class="bar-item">
               <span>At Risk</span>
-              <div class="bar-track"><div class="bar-fill warning" [style.width.%]="pct(d.healthBreakdown.AT_RISK, d.projectCount)"></div></div>
+              <div class="bar-track">
+                <div
+                  class="bar-fill warning"
+                  [style.width.%]="pct(d.healthBreakdown.AT_RISK, d.projectCount)"
+                ></div>
+              </div>
               <strong class="tabular">{{ d.healthBreakdown.AT_RISK }}</strong>
             </div>
             <div class="bar-item">
               <span>Critical</span>
-              <div class="bar-track"><div class="bar-fill danger" [style.width.%]="pct(d.healthBreakdown.CRITICAL, d.projectCount)"></div></div>
+              <div class="bar-track">
+                <div
+                  class="bar-fill danger"
+                  [style.width.%]="pct(d.healthBreakdown.CRITICAL, d.projectCount)"
+                ></div>
+              </div>
               <strong class="tabular">{{ d.healthBreakdown.CRITICAL }}</strong>
             </div>
           </div>
@@ -127,7 +157,9 @@ import { IconComponent } from '../../shared/components/icon.component';
                     <div class="muted">{{ m.projectKey }} · {{ m.projectName }}</div>
                   </div>
                   <div style="text-align:right;">
-                    <pp-badge [tone]="m.overdue ? 'danger' : 'accent'">{{ m.overdue ? 'Overdue' : m.status }}</pp-badge>
+                    <pp-badge [tone]="m.overdue ? 'danger' : 'accent'">{{
+                      m.overdue ? 'Overdue' : m.status
+                    }}</pp-badge>
                     <div class="muted tabular">{{ m.dueDate }}</div>
                   </div>
                 </div>
@@ -149,7 +181,12 @@ import { IconComponent } from '../../shared/components/icon.component';
                 <div class="list-row">
                   <div>
                     <span class="mono" style="font-size:12px;">{{ a.action }}</span>
-                    <div class="muted">{{ a.actorName }} @if (a.projectKey) { · {{ a.projectKey }} }</div>
+                    <div class="muted">
+                      {{ a.actorName }}
+                      @if (a.projectKey) {
+                        · {{ a.projectKey }}
+                      }
+                    </div>
                   </div>
                   <span class="muted tabular">{{ a.createdAt | date: 'short' }}</span>
                 </div>
@@ -161,24 +198,97 @@ import { IconComponent } from '../../shared/components/icon.component';
     }
   `,
   styles: `
-    .skeleton-card { height: 104px; background: var(--bg-elevated); }
-    .stat-card { display: flex; flex-direction: column; gap: 4px; }
-    .stat-label { font-size: 12px; font-weight: 500; color: var(--text-muted); }
-    .stat-value { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
-    .stat-meta { font-size: 12px; color: var(--text-muted); }
-    .muted { font-size: 12px; color: var(--text-muted); }
-    .bar-list { display: flex; flex-direction: column; gap: 12px; }
-    .bar-item { display: grid; grid-template-columns: 76px 1fr 28px; align-items: center; gap: 10px; font-size: 13px; }
-    .bar-track { height: 8px; background: var(--bg-elevated); border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; transition: width 240ms ease; }
-    .bar-fill.success { background: var(--status-success); }
-    .bar-fill.warning { background: var(--status-warning); }
-    .bar-fill.danger { background: var(--status-danger); }
-    .status-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .status-pill { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: var(--bg-elevated); border-radius: var(--radius-sm); font-size: 12px; }
-    .status-name { color: var(--text-secondary); }
-    .list-stack { display: flex; flex-direction: column; gap: 8px; }
-    .list-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 10px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-size: 13px; }
+    .skeleton-card {
+      height: 104px;
+      background: var(--bg-elevated);
+    }
+    .stat-card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .stat-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .stat-value {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .stat-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .muted {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .bar-item {
+      display: grid;
+      grid-template-columns: 76px 1fr 28px;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .bar-track {
+      height: 8px;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 240ms ease;
+    }
+    .bar-fill.success {
+      background: var(--status-success);
+    }
+    .bar-fill.warning {
+      background: var(--status-warning);
+    }
+    .bar-fill.danger {
+      background: var(--status-danger);
+    }
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .status-pill {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: var(--bg-elevated);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+    }
+    .status-name {
+      color: var(--text-secondary);
+    }
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .list-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 10px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+    }
   `,
 })
 export class OverviewComponent implements OnInit {

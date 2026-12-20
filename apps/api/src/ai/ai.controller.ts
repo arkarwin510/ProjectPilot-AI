@@ -1,22 +1,18 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Headers,
-  Param,
-  ParseUUIDPipe,
-  Patch,
-  Post,
-} from '@nestjs/common';
+import { Body, Controller, Get, Headers, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsInt, IsObject, IsOptional, IsString, IsUUID, MaxLength, Min, MinLength } from 'class-validator';
-import { Permission } from '@projectpilot/shared-types';
 import {
-  CurrentOrg,
-  CurrentUser,
-  RequirePermissions,
-} from '../common/decorators/auth.decorators';
+  IsInt,
+  IsObject,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+  Min,
+  MinLength,
+} from 'class-validator';
+import { Permission } from '@projectpilot/shared-types';
+import { CurrentOrg, CurrentUser, RequirePermissions } from '../common/decorators/auth.decorators';
 import { ActiveOrgContext, AuthenticatedUser } from '../common/types/request-context';
 import { AiService } from './ai.service';
 import { RagService } from './rag/rag.service';

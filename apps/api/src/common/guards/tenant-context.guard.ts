@@ -50,18 +50,16 @@ export class TenantContextGuard implements CanActivate {
     const organizationId = rawOrgId.trim();
 
     const userId = req.user.id;
-    const membership = await this.prisma.runInContext(
-      { organizationId, userId },
-      async (tx) =>
-        tx.organizationMember.findFirst({
-          where: {
-            organizationId,
-            userId,
-            status: MemberStatus.ACTIVE,
-            organization: { deletedAt: null },
-          },
-          select: { id: true, organizationId: true, role: true },
-        }),
+    const membership = await this.prisma.runInContext({ organizationId, userId }, async (tx) =>
+      tx.organizationMember.findFirst({
+        where: {
+          organizationId,
+          userId,
+          status: MemberStatus.ACTIVE,
+          organization: { deletedAt: null },
+        },
+        select: { id: true, organizationId: true, role: true },
+      }),
     );
 
     // Return 404 rather than 403 to prevent cross-tenant organization ID enumeration

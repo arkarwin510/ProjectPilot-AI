@@ -219,7 +219,12 @@ export class AgileService {
     });
   }
 
-  async createEpic(org: ActiveOrgContext, user: AuthenticatedUser, projectId: string, dto: CreateEpicDto) {
+  async createEpic(
+    org: ActiveOrgContext,
+    user: AuthenticatedUser,
+    projectId: string,
+    dto: CreateEpicDto,
+  ) {
     await this.access.assertAccess(org, user.id, projectId, [Permission.EPIC_MANAGE]);
     return this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) => {
       const count = await tx.epic.count({ where: { projectId } });
@@ -261,7 +266,12 @@ export class AgileService {
     );
   }
 
-  async createStory(org: ActiveOrgContext, user: AuthenticatedUser, projectId: string, dto: CreateStoryDto) {
+  async createStory(
+    org: ActiveOrgContext,
+    user: AuthenticatedUser,
+    projectId: string,
+    dto: CreateStoryDto,
+  ) {
     await this.access.assertAccess(org, user.id, projectId, [Permission.STORY_MANAGE]);
     return this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) => {
       const proj = await tx.project.update({
@@ -399,9 +409,17 @@ export class AgileService {
     dto: UpdateSprintDto,
   ) {
     return this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) => {
-      const sprint = await tx.sprint.findFirst({ where: { id: sprintId, organizationId: org.organizationId } });
+      const sprint = await tx.sprint.findFirst({
+        where: { id: sprintId, organizationId: org.organizationId },
+      });
       if (!sprint) throw new NotFoundException('Sprint not found.');
-      await this.access.assertAccess(org, user.id, sprint.projectId, [Permission.SPRINT_MANAGE], tx);
+      await this.access.assertAccess(
+        org,
+        user.id,
+        sprint.projectId,
+        [Permission.SPRINT_MANAGE],
+        tx,
+      );
       return tx.sprint.update({
         where: { id: sprintId },
         data: {
@@ -424,12 +442,20 @@ export class AgileService {
     taskIds: string[],
   ) {
     return this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) => {
-      const sprint = await tx.sprint.findFirst({ where: { id: sprintId, organizationId: org.organizationId } });
+      const sprint = await tx.sprint.findFirst({
+        where: { id: sprintId, organizationId: org.organizationId },
+      });
       if (!sprint) throw new NotFoundException('Sprint not found.');
       if (sprint.status === SprintStatus.COMPLETED) {
         throw new BadRequestException('Cannot modify tasks of a completed sprint.');
       }
-      await this.access.assertAccess(org, user.id, sprint.projectId, [Permission.SPRINT_MANAGE], tx);
+      await this.access.assertAccess(
+        org,
+        user.id,
+        sprint.projectId,
+        [Permission.SPRINT_MANAGE],
+        tx,
+      );
 
       const tasks = await tx.task.findMany({
         where: { id: { in: taskIds }, projectId: sprint.projectId, deletedAt: null },
@@ -471,7 +497,13 @@ export class AgileService {
     return this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) => {
       const sprint = await tx.sprint.findFirst({
         where: { id: sprintId, organizationId: org.organizationId },
-        include: { tasks: { include: { task: { select: { storyPoints: true, estimatedHours: true, status: true } } } } },
+        include: {
+          tasks: {
+            include: {
+              task: { select: { storyPoints: true, estimatedHours: true, status: true } },
+            },
+          },
+        },
       });
       if (!sprint) throw new NotFoundException('Sprint not found.');
       await this.access.assertAccess(org, user.id, sprint.projectId, [Permission.SPRINT_START], tx);
@@ -484,7 +516,9 @@ export class AgileService {
         where: { projectId: sprint.projectId, status: SprintStatus.ACTIVE },
       });
       if (active) {
-        throw new ConflictException(`Another sprint ("${active.name}") is already active in this project.`);
+        throw new ConflictException(
+          `Another sprint ("${active.name}") is already active in this project.`,
+        );
       }
 
       const totalPoints = sprint.tasks.reduce((acc, st) => acc + (st.task.storyPoints ?? 0), 0);
@@ -512,7 +546,12 @@ export class AgileService {
 
       await tx.sprintSnapshot.upsert({
         where: { sprintId_snapshotDate: { sprintId, snapshotDate: today } },
-        update: { remainingPoints: totalPoints - donePoints, completedPoints: donePoints, scopeTotalPoints: totalPoints, remainingHours },
+        update: {
+          remainingPoints: totalPoints - donePoints,
+          completedPoints: donePoints,
+          scopeTotalPoints: totalPoints,
+          remainingHours,
+        },
         create: {
           organizationId: org.organizationId,
           sprintId,
@@ -557,7 +596,13 @@ export class AgileService {
         },
       });
       if (!sprint) throw new NotFoundException('Sprint not found.');
-      await this.access.assertAccess(org, user.id, sprint.projectId, [Permission.SPRINT_COMPLETE], tx);
+      await this.access.assertAccess(
+        org,
+        user.id,
+        sprint.projectId,
+        [Permission.SPRINT_COMPLETE],
+        tx,
+      );
 
       if (sprint.status !== SprintStatus.ACTIVE) {
         throw new BadRequestException('Only active sprints can be completed.');
@@ -565,12 +610,19 @@ export class AgileService {
 
       if (dto.unfinishedDisposition === 'NEXT_SPRINT') {
         if (!dto.targetSprintId) {
-          throw new BadRequestException('targetSprintId is required when moving unfinished tasks to next sprint.');
+          throw new BadRequestException(
+            'targetSprintId is required when moving unfinished tasks to next sprint.',
+          );
         }
         const target = await tx.sprint.findFirst({
-          where: { id: dto.targetSprintId, projectId: sprint.projectId, status: SprintStatus.PLANNED },
+          where: {
+            id: dto.targetSprintId,
+            projectId: sprint.projectId,
+            status: SprintStatus.PLANNED,
+          },
         });
-        if (!target) throw new BadRequestException('Target planned sprint not found in this project.');
+        if (!target)
+          throw new BadRequestException('Target planned sprint not found in this project.');
       }
 
       let completedPoints = 0;
@@ -602,7 +654,10 @@ export class AgileService {
               },
             });
           } else {
-            await tx.task.update({ where: { id: st.task.id }, data: { status: TaskStatus.BACKLOG } });
+            await tx.task.update({
+              where: { id: st.task.id },
+              data: { status: TaskStatus.BACKLOG },
+            });
           }
         }
       }
@@ -658,7 +713,13 @@ export class AgileService {
       const completed = await tx.sprint.findMany({
         where: { organizationId: org.organizationId, projectId, status: SprintStatus.COMPLETED },
         orderBy: { completedAt: 'asc' },
-        select: { id: true, name: true, committedPoints: true, completedPoints: true, completedAt: true },
+        select: {
+          id: true,
+          name: true,
+          committedPoints: true,
+          completedPoints: true,
+          completedAt: true,
+        },
       });
       const avg =
         completed.length > 0
@@ -838,9 +899,7 @@ export class AgileService {
       });
 
       return members.map((m) => {
-        const assigned = activeTasks.filter((t) =>
-          t.assignees.some((a) => a.userId === m.userId),
-        );
+        const assigned = activeTasks.filter((t) => t.assignees.some((a) => a.userId === m.userId));
         const remainingHours = assigned.reduce((sum, t) => {
           const share = Math.max(1, t.assignees.length);
           return sum + Math.max(0, Number(t.estimatedHours) - Number(t.actualHours)) / share;

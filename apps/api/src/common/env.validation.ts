@@ -59,7 +59,8 @@ export function validateEnv(raw: Record<string, unknown>): EnvConfig {
     NODE_ENV: nodeEnv,
     LOG_LEVEL: getString('LOG_LEVEL', nodeEnv === 'test' ? 'silent' : 'info'),
     DATABASE_URL: getString('DATABASE_URL'),
-    DIRECT_DATABASE_URL: typeof raw.DIRECT_DATABASE_URL === 'string' ? raw.DIRECT_DATABASE_URL : undefined,
+    DIRECT_DATABASE_URL:
+      typeof raw.DIRECT_DATABASE_URL === 'string' ? raw.DIRECT_DATABASE_URL : undefined,
     API_PORT: getInt('API_PORT', 3000),
     WEB_URL: getString('WEB_URL', 'http://localhost:4200'),
     CORS_ORIGINS: getString('CORS_ORIGINS', 'http://localhost:4200'),
@@ -69,14 +70,20 @@ export function validateEnv(raw: Record<string, unknown>): EnvConfig {
     REFRESH_TOKEN_TTL_DAYS: getInt('REFRESH_TOKEN_TTL_DAYS', 30),
     COOKIE_SECURE: getString('COOKIE_SECURE', nodeEnv === 'production' ? 'true' : 'false'),
     COOKIE_SAME_SITE: getString('COOKIE_SAME_SITE', 'lax') as EnvConfig['COOKIE_SAME_SITE'],
-    COOKIE_DOMAIN: typeof raw.COOKIE_DOMAIN === 'string' && raw.COOKIE_DOMAIN.trim() ? raw.COOKIE_DOMAIN.trim() : undefined,
+    COOKIE_DOMAIN:
+      typeof raw.COOKIE_DOMAIN === 'string' && raw.COOKIE_DOMAIN.trim()
+        ? raw.COOKIE_DOMAIN.trim()
+        : undefined,
     BCRYPT_ROUNDS: getInt('BCRYPT_ROUNDS', nodeEnv === 'test' ? 4 : 12),
     PASSWORD_RESET_TTL_MINUTES: getInt('PASSWORD_RESET_TTL_MINUTES', 30),
     INVITATION_TTL_DAYS: getInt('INVITATION_TTL_DAYS', 7),
     THROTTLE_TTL_MS: getInt('THROTTLE_TTL_MS', 60000),
     THROTTLE_LIMIT: getInt('THROTTLE_LIMIT', 120),
     AUTH_THROTTLE_LIMIT: getInt('AUTH_THROTTLE_LIMIT', 20),
-    EMAIL_PROVIDER: getString('EMAIL_PROVIDER', nodeEnv === 'test' ? 'memory' : 'smtp') as EnvConfig['EMAIL_PROVIDER'],
+    EMAIL_PROVIDER: getString(
+      'EMAIL_PROVIDER',
+      nodeEnv === 'test' ? 'memory' : 'smtp',
+    ) as EnvConfig['EMAIL_PROVIDER'],
     SMTP_HOST: getString('SMTP_HOST', 'localhost'),
     SMTP_PORT: getInt('SMTP_PORT', 1025),
     SMTP_SECURE: getString('SMTP_SECURE', 'false'),

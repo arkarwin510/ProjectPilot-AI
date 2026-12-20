@@ -23,10 +23,13 @@ export const ROLE_LABELS: Readonly<Record<OrgRole, string>> = {
 };
 
 export const ROLE_DESCRIPTIONS: Readonly<Record<OrgRole, string>> = {
-  [OrgRole.ORG_ADMIN]: 'Full access to organization settings, members, billing, teams, and projects.',
-  [OrgRole.PROJECT_MANAGER]: 'Plans and delivers projects, sprints, milestones, budgets, and reports.',
+  [OrgRole.ORG_ADMIN]:
+    'Full access to organization settings, members, billing, teams, and projects.',
+  [OrgRole.PROJECT_MANAGER]:
+    'Plans and delivers projects, sprints, milestones, budgets, and reports.',
   [OrgRole.TEAM_LEAD]: 'Manages sprint backlogs, assigns tasks, and resolves technical blockers.',
-  [OrgRole.DEVELOPER]: 'Executes assigned tasks, updates task status, logs effort, and collaborates.',
+  [OrgRole.DEVELOPER]:
+    'Executes assigned tasks, updates task status, logs effort, and collaborates.',
   [OrgRole.VIEWER_CLIENT]: 'Read-only access to approved project status, milestones, and reports.',
 };
 
@@ -339,18 +342,23 @@ export const ROLE_PERMISSIONS: Readonly<Record<OrgRole, readonly Permission[]>> 
   ],
 };
 
-export const PROJECT_STATUS_TRANSITIONS: Readonly<Record<ProjectStatus, readonly ProjectStatus[]>> = {
-  [ProjectStatus.PLANNING]: [ProjectStatus.ACTIVE, ProjectStatus.ON_HOLD],
-  [ProjectStatus.ACTIVE]: [
-    ProjectStatus.PLANNING,
-    ProjectStatus.ON_HOLD,
-    ProjectStatus.COMPLETED,
-    ProjectStatus.ARCHIVED,
-  ],
-  [ProjectStatus.ON_HOLD]: [ProjectStatus.ACTIVE, ProjectStatus.COMPLETED, ProjectStatus.ARCHIVED],
-  [ProjectStatus.COMPLETED]: [ProjectStatus.ARCHIVED, ProjectStatus.ACTIVE],
-  [ProjectStatus.ARCHIVED]: [ProjectStatus.ACTIVE],
-};
+export const PROJECT_STATUS_TRANSITIONS: Readonly<Record<ProjectStatus, readonly ProjectStatus[]>> =
+  {
+    [ProjectStatus.PLANNING]: [ProjectStatus.ACTIVE, ProjectStatus.ON_HOLD],
+    [ProjectStatus.ACTIVE]: [
+      ProjectStatus.PLANNING,
+      ProjectStatus.ON_HOLD,
+      ProjectStatus.COMPLETED,
+      ProjectStatus.ARCHIVED,
+    ],
+    [ProjectStatus.ON_HOLD]: [
+      ProjectStatus.ACTIVE,
+      ProjectStatus.COMPLETED,
+      ProjectStatus.ARCHIVED,
+    ],
+    [ProjectStatus.COMPLETED]: [ProjectStatus.ARCHIVED, ProjectStatus.ACTIVE],
+    [ProjectStatus.ARCHIVED]: [ProjectStatus.ACTIVE],
+  };
 
 export function resolveRolePermissions(role: OrgRole): readonly Permission[] {
   return ROLE_PERMISSIONS[role];

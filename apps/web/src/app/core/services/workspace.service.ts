@@ -35,7 +35,11 @@ export class WorkspaceService {
   listTeams(): Observable<any[]> {
     return this.http.get<any[]>('/api/v1/teams');
   }
-  createTeam(payload: { name: string; description?: string; leadUserId?: string }): Observable<any> {
+  createTeam(payload: {
+    name: string;
+    description?: string;
+    leadUserId?: string;
+  }): Observable<any> {
     return this.http.post('/api/v1/teams', payload);
   }
   deleteTeam(teamId: string): Observable<void> {
@@ -52,7 +56,11 @@ export class WorkspaceService {
   }
 
   // Projects & Milestones
-  listProjects(params?: { search?: string; status?: string; limit?: number }): Observable<{ data: any[]; meta: any }> {
+  listProjects(params?: {
+    search?: string;
+    status?: string;
+    limit?: number;
+  }): Observable<{ data: any[]; meta: any }> {
     let p = new HttpParams().set('limit', String(params?.limit ?? 50));
     if (params?.search) p = p.set('search', params.search);
     if (params?.status) p = p.set('status', params.status);
@@ -79,7 +87,10 @@ export class WorkspaceService {
   getProjectActivity(projectId: string): Observable<any[]> {
     return this.http.get<any[]>(`/api/v1/projects/${projectId}/activity`);
   }
-  createMilestone(projectId: string, payload: { title: string; dueDate: string; description?: string }): Observable<any> {
+  createMilestone(
+    projectId: string,
+    payload: { title: string; dueDate: string; description?: string },
+  ): Observable<any> {
     return this.http.post(`/api/v1/projects/${projectId}/milestones`, payload);
   }
   updateMilestone(id: string, payload: any): Observable<any> {
@@ -96,7 +107,10 @@ export class WorkspaceService {
   }
 
   // Tasks, Dependencies & Collaboration
-  listMyTasks(params?: { status?: string; overdue?: boolean }): Observable<{ data: any[]; meta: any }> {
+  listMyTasks(params?: {
+    status?: string;
+    overdue?: boolean;
+  }): Observable<{ data: any[]; meta: any }> {
     let p = new HttpParams().set('limit', '100');
     if (params?.status) p = p.set('status', params.status);
     if (params?.overdue) p = p.set('overdue', 'true');
@@ -105,7 +119,9 @@ export class WorkspaceService {
   listProjectTasks(projectId: string, search?: string): Observable<{ data: any[]; meta: any }> {
     let p = new HttpParams().set('limit', '100');
     if (search) p = p.set('search', search);
-    return this.http.get<{ data: any[]; meta: any }>(`/api/v1/projects/${projectId}/tasks`, { params: p });
+    return this.http.get<{ data: any[]; meta: any }>(`/api/v1/projects/${projectId}/tasks`, {
+      params: p,
+    });
   }
   createTask(
     projectId: string,
@@ -161,13 +177,19 @@ export class WorkspaceService {
   listMeetingNotes(projectId: string): Observable<any[]> {
     return this.http.get<any[]>(`/api/v1/projects/${projectId}/meeting-notes`);
   }
-  createMeetingNote(projectId: string, payload: { title: string; meetingDate: string; notesMd: string }): Observable<any> {
+  createMeetingNote(
+    projectId: string,
+    payload: { title: string; meetingDate: string; notesMd: string },
+  ): Observable<any> {
     return this.http.post(`/api/v1/projects/${projectId}/meeting-notes`, payload);
   }
   addDecision(noteId: string, payload: { title: string; rationale?: string }): Observable<any> {
     return this.http.post(`/api/v1/meeting-notes/${noteId}/decisions`, payload);
   }
-  addActionItem(noteId: string, payload: { description: string; dueDate?: string }): Observable<any> {
+  addActionItem(
+    noteId: string,
+    payload: { description: string; dueDate?: string },
+  ): Observable<any> {
     return this.http.post(`/api/v1/meeting-notes/${noteId}/action-items`, payload);
   }
   promoteActionItem(actionItemId: string): Observable<any> {
@@ -225,7 +247,10 @@ export class WorkspaceService {
   addBudgetLineItem(projectId: string, payload: any): Observable<any> {
     return this.http.post(`/api/v1/projects/${projectId}/budget/items`, payload);
   }
-  logTime(taskId: string, payload: { workDate: string; hours: number; note?: string }): Observable<any> {
+  logTime(
+    taskId: string,
+    payload: { workDate: string; hours: number; note?: string },
+  ): Observable<any> {
     return this.http.post(`/api/v1/tasks/${taskId}/time-entries`, payload);
   }
 
@@ -233,7 +258,12 @@ export class WorkspaceService {
   listDocuments(projectId: string): Observable<any[]> {
     return this.http.get<any[]>(`/api/v1/projects/${projectId}/documents`);
   }
-  uploadDocument(projectId: string, file: File, title: string, isInternal = false): Observable<any> {
+  uploadDocument(
+    projectId: string,
+    file: File,
+    title: string,
+    isInternal = false,
+  ): Observable<any> {
     const fd = new FormData();
     fd.append('file', file);
     fd.append('title', title);

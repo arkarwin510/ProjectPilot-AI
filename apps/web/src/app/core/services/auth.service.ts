@@ -29,7 +29,9 @@ export class AuthService {
   readonly accessToken = this.accessTokenSignal.asReadonly();
   readonly user = this.userSignal.asReadonly();
   readonly initialized = this.initializedSignal.asReadonly();
-  readonly isAuthenticated = computed(() => this.userSignal() !== null && this.accessTokenSignal() !== null);
+  readonly isAuthenticated = computed(
+    () => this.userSignal() !== null && this.accessTokenSignal() !== null,
+  );
 
   readonly organizations = computed<UserOrganizationMembershipDto[]>(
     () => this.userSignal()?.organizations ?? [],
@@ -98,12 +100,10 @@ export class AuthService {
   }
 
   logout(): Observable<void> {
-    return this.http
-      .post<void>('/api/v1/auth/logout', {}, { withCredentials: true })
-      .pipe(
-        catchError(() => of(undefined)),
-        tap(() => this.clearAuthState()),
-      );
+    return this.http.post<void>('/api/v1/auth/logout', {}, { withCredentials: true }).pipe(
+      catchError(() => of(undefined)),
+      tap(() => this.clearAuthState()),
+    );
   }
 
   logoutAll(): Observable<void> {

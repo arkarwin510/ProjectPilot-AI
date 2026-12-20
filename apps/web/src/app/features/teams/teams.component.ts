@@ -15,7 +15,9 @@ import { BadgeComponent } from '../../shared/components/badge.component';
     <div class="page-header">
       <div>
         <h1 class="page-title">Teams & Resource Workload</h1>
-        <p class="page-subtitle">Organize cross-functional teams and monitor member capacity utilization.</p>
+        <p class="page-subtitle">
+          Organize cross-functional teams and monitor member capacity utilization.
+        </p>
       </div>
     </div>
 
@@ -23,8 +25,18 @@ import { BadgeComponent } from '../../shared/components/badge.component';
       <div class="card" style="margin-bottom:20px;">
         <h2 class="card-title" style="margin-bottom:12px;">Create Team</h2>
         <form [formGroup]="teamForm" (ngSubmit)="createTeam()" class="row-form">
-          <input class="input" formControlName="name" placeholder="Team name (e.g. Mobile Squad)" style="flex:1;" />
-          <input class="input" formControlName="description" placeholder="Short description" style="flex:2;" />
+          <input
+            class="input"
+            formControlName="name"
+            placeholder="Team name (e.g. Mobile Squad)"
+            style="flex:1;"
+          />
+          <input
+            class="input"
+            formControlName="description"
+            placeholder="Short description"
+            style="flex:2;"
+          />
           <button type="submit" class="btn btn-primary" [disabled]="creating()">Create</button>
         </form>
       </div>
@@ -38,7 +50,9 @@ import { BadgeComponent } from '../../shared/components/badge.component';
               <h2 class="card-title">{{ t.name }}</h2>
               <p class="card-subtitle">{{ t.description || 'No description' }}</p>
             </div>
-            <pp-badge tone="accent">{{ t.members.length }} members · {{ t.projectCount }} projects</pp-badge>
+            <pp-badge tone="accent"
+              >{{ t.members.length }} members · {{ t.projectCount }} projects</pp-badge
+            >
           </div>
           <div class="chips">
             @for (m of t.members; track m.userId) {
@@ -55,7 +69,13 @@ import { BadgeComponent } from '../../shared/components/badge.component';
                   <option [value]="om.userId">{{ om.fullName }} ({{ om.email }})</option>
                 }
               </select>
-              <button type="button" class="btn btn-secondary btn-sm" (click)="addMember(t.id, memberSel.value)">Add</button>
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                (click)="addMember(t.id, memberSel.value)"
+              >
+                Add
+              </button>
             </div>
           }
         </div>
@@ -94,13 +114,27 @@ import { BadgeComponent } from '../../shared/components/badge.component';
                   <td class="tabular">{{ w.allocatedHours }}h / {{ w.weeklyCapacityHours }}h</td>
                   <td style="min-width:140px;">
                     <div class="bar-track">
-                      <div class="bar-fill" [class.over]="w.overloaded" [style.width.%]="w.utilizationPercent > 100 ? 100 : w.utilizationPercent"></div>
+                      <div
+                        class="bar-fill"
+                        [class.over]="w.overloaded"
+                        [style.width.%]="w.utilizationPercent > 100 ? 100 : w.utilizationPercent"
+                      ></div>
                     </div>
                     <small class="tabular muted">{{ w.utilizationPercent }}%</small>
                   </td>
                   <td>
-                    <pp-badge [tone]="w.overloaded ? 'danger' : w.utilizationPercent >= 80 ? 'warning' : 'success'">
-                      {{ w.overloaded ? 'Overloaded' : w.utilizationPercent >= 80 ? 'High' : 'Balanced' }}
+                    <pp-badge
+                      [tone]="
+                        w.overloaded ? 'danger' : w.utilizationPercent >= 80 ? 'warning' : 'success'
+                      "
+                    >
+                      {{
+                        w.overloaded
+                          ? 'Overloaded'
+                          : w.utilizationPercent >= 80
+                            ? 'High'
+                            : 'Balanced'
+                      }}
                     </pp-badge>
                   </td>
                 </tr>
@@ -112,13 +146,40 @@ import { BadgeComponent } from '../../shared/components/badge.component';
     }
   `,
   styles: `
-    .row-form { display: flex; gap: 8px; flex-wrap: wrap; }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip { font-size: 12px; padding: 3px 9px; background: var(--bg-elevated); border-radius: 999px; }
-    .muted { font-size: 12px; color: var(--text-muted); }
-    .bar-track { height: 6px; background: var(--bg-elevated); border-radius: 999px; overflow: hidden; margin-bottom: 2px; }
-    .bar-fill { height: 100%; background: var(--accent-primary); }
-    .bar-fill.over { background: var(--status-danger); }
+    .row-form {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      font-size: 12px;
+      padding: 3px 9px;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+    }
+    .muted {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .bar-track {
+      height: 6px;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 2px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--accent-primary);
+    }
+    .bar-fill.over {
+      background: var(--status-danger);
+    }
   `,
 })
 export class TeamsComponent implements OnInit {

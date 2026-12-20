@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHash, randomUUID } from 'node:crypto';
 import * as fs from 'node:fs/promises';
@@ -42,9 +38,7 @@ export class AttachmentsService {
     private readonly access: ProjectAccessService,
     private readonly config: ConfigService,
   ) {
-    this.baseDir = path.resolve(
-      this.config.get<string>('LOCAL_STORAGE_DIR', './var/uploads'),
-    );
+    this.baseDir = path.resolve(this.config.get<string>('LOCAL_STORAGE_DIR', './var/uploads'));
   }
 
   validateFile(file: UploadedFilePayload): void {
@@ -54,16 +48,20 @@ export class AttachmentsService {
     if (file.size > MAX_FILE_BYTES) {
       throw new BadRequestException('File exceeds maximum allowed size of 25 MB.');
     }
-    const mime = file.mimetype === 'application/octet-stream' && file.originalname.endsWith('.md')
-      ? 'text/markdown'
-      : file.mimetype;
+    const mime =
+      file.mimetype === 'application/octet-stream' && file.originalname.endsWith('.md')
+        ? 'text/markdown'
+        : file.mimetype;
     if (!ALLOWED_MIME_TYPES.has(mime)) {
       throw new BadRequestException(`Unsupported file type: ${file.mimetype}`);
     }
   }
 
   private async saveToDisk(orgId: string, projectId: string, originalName: string, buffer: Buffer) {
-    const safeExt = path.extname(originalName).replace(/[^a-zA-Z0-9.]/g, '').slice(0, 12);
+    const safeExt = path
+      .extname(originalName)
+      .replace(/[^a-zA-Z0-9.]/g, '')
+      .slice(0, 12);
     const storageKey = `${orgId}/${projectId}/${randomUUID()}${safeExt}`;
     const fullPath = path.join(this.baseDir, storageKey);
     await fs.mkdir(path.dirname(fullPath), { recursive: true });
@@ -124,22 +122,31 @@ export class AttachmentsService {
     });
   }
 
-  async getAttachmentForDownload(org: ActiveOrgContext, user: AuthenticatedUser, attachmentId: string) {
-    const record = await this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) => {
-      const att = await tx.attachment.findFirst({
-        where: { id: attachmentId, organizationId: org.organizationId },
-      });
-      if (!att) throw new NotFoundException('Attachment not found.');
-      await this.access.assertAccess(org, user.id, att.projectId, [Permission.TASK_READ], tx);
-      return att;
-    });
+  async getAttachmentForDownload(
+    org: ActiveOrgContext,
+    user: AuthenticatedUser,
+    attachmentId: string,
+  ) {
+    const record = await this.prisma.runInContext(
+      { organizationId: org.organizationId },
+      async (tx) => {
+        const att = await tx.attachment.findFirst({
+          where: { id: attachmentId, organizationId: org.organizationId },
+        });
+        if (!att) throw new NotFoundException('Attachment not found.');
+        await this.access.assertAccess(org, user.id, att.projectId, [Permission.TASK_READ], tx);
+        return att;
+      },
+    );
     const bytes = await this.readBytes(record.storageKey);
     return { record, bytes };
   }
 
   // Project Documents (used by RAG)
   async listDocuments(org: ActiveOrgContext, user: AuthenticatedUser, projectId: string) {
-    const access = await this.access.assertAccess(org, user.id, projectId, [Permission.DOCUMENT_READ]);
+    const access = await this.access.assertAccess(org, user.id, projectId, [
+      Permission.DOCUMENT_READ,
+    ]);
     return this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) =>
       tx.projectDocument.findMany({
         where: {
@@ -196,30 +203,48 @@ export class AttachmentsService {
   }
 
   async getDocumentForDownload(org: ActiveOrgContext, user: AuthenticatedUser, documentId: string) {
-    const doc = await this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) => {
-      const found = await tx.projectDocument.findFirst({
-        where: { id: documentId, organizationId: org.organizationId },
-      });
-      if (!found) throw new NotFoundException('Document not found.');
-      const access = await this.access.assertAccess(org, user.id, found.projectId, [Permission.DOCUMENT_READ], tx);
-      if (access.isViewer && found.isInternal) throw new NotFoundException('Document not found.');
-      return found;
-    });
+    const doc = await this.prisma.runInContext(
+      { organizationId: org.organizationId },
+      async (tx) => {
+        const found = await tx.projectDocument.findFirst({
+          where: { id: documentId, organizationId: org.organizationId },
+        });
+        if (!found) throw new NotFoundException('Document not found.');
+        const access = await this.access.assertAccess(
+          org,
+          user.id,
+          found.projectId,
+          [Permission.DOCUMENT_READ],
+          tx,
+        );
+        if (access.isViewer && found.isInternal) throw new NotFoundException('Document not found.');
+        return found;
+      },
+    );
     const bytes = await this.readBytes(doc.storageKey);
     return { doc, bytes };
   }
 
   async deleteDocument(org: ActiveOrgContext, user: AuthenticatedUser, documentId: string) {
-    const doc = await this.prisma.runInContext({ organizationId: org.organizationId }, async (tx) => {
-      const found = await tx.projectDocument.findFirst({
-        where: { id: documentId, organizationId: org.organizationId },
-      });
-      if (!found) throw new NotFoundException('Document not found.');
-      await this.access.assertAccess(org, user.id, found.projectId, [Permission.DOCUMENT_DELETE], tx);
-      // Cascades document_embeddings cleanly (zero orphaned vectors)
-      await tx.projectDocument.delete({ where: { id: documentId } });
-      return found;
-    });
+    const doc = await this.prisma.runInContext(
+      { organizationId: org.organizationId },
+      async (tx) => {
+        const found = await tx.projectDocument.findFirst({
+          where: { id: documentId, organizationId: org.organizationId },
+        });
+        if (!found) throw new NotFoundException('Document not found.');
+        await this.access.assertAccess(
+          org,
+          user.id,
+          found.projectId,
+          [Permission.DOCUMENT_DELETE],
+          tx,
+        );
+        // Cascades document_embeddings cleanly (zero orphaned vectors)
+        await tx.projectDocument.delete({ where: { id: documentId } });
+        return found;
+      },
+    );
     await this.deleteFromDisk(doc.storageKey);
   }
 }

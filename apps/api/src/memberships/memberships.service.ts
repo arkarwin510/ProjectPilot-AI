@@ -273,7 +273,9 @@ export class MembershipsService {
             },
           });
           if (activeMember) {
-            throw new ConflictException('That user is already an active member of this organization.');
+            throw new ConflictException(
+              'That user is already an active member of this organization.',
+            );
           }
         }
 
@@ -380,7 +382,10 @@ export class MembershipsService {
         if (!existing) {
           throw new NotFoundException('Invitation not found.');
         }
-        if (existing.status !== InvitationStatus.PENDING && existing.status !== InvitationStatus.EXPIRED) {
+        if (
+          existing.status !== InvitationStatus.PENDING &&
+          existing.status !== InvitationStatus.EXPIRED
+        ) {
           throw new BadRequestException('Only pending or expired invitations can be resent.');
         }
 
@@ -480,7 +485,9 @@ export class MembershipsService {
       const invite = await tx.organizationInvitation.findUnique({
         where: { tokenHash },
         include: {
-          organization: { select: { id: true, name: true, slug: true, logoUrl: true, deletedAt: true } },
+          organization: {
+            select: { id: true, name: true, slug: true, logoUrl: true, deletedAt: true },
+          },
         },
       });
 

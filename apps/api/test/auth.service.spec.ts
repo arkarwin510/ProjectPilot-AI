@@ -35,7 +35,13 @@ describe('AuthService (unit)', () => {
     },
     refreshSession: {
       create: jest.fn(async ({ data }: any) => {
-        const s = { id: `s-${sessions.size + 1}`, revokedAt: null, lastUsedAt: new Date(), createdAt: new Date(), ...data };
+        const s = {
+          id: `s-${sessions.size + 1}`,
+          revokedAt: null,
+          lastUsedAt: new Date(),
+          createdAt: new Date(),
+          ...data,
+        };
         sessions.set(s.id, s);
         return s;
       }),
